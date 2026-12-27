@@ -245,6 +245,37 @@ repeat_html=f"""<section id="rotations"><small>历史 H3 · P17 与 P23 · 同�
 <div class="cols">{histograms}</div>
 <p>共用种子时，两题都对和两题都错各增加 {trial(diag['paired'][0][0]-diag['paired'][1][0])} 次，逐页成绩不变。函数头及第二行截至乘号的区域在 {trial(fraction(diag['closer']))} 次比较中更相似。</p>
 <p class="note">这些配对重复使用原图。P23 仅能核对计划种子与归档噪声表。按模型和题目分组，四次中有对有错的情况里，前两轮未发现的占 {trial(fraction(diag['missed']))}。</p></details></section>"""
+def sample_sections(data):
+    def fmt(value):
+        return f'<b class="amount">{value:,}</b>'
+    groups,total,near,poss,seed,sampled=data['historical_blank']
+    background=f"""<section id="blank-area"><small>历史 H3 · 生成页空白区 · 重复比较</small>
+<h2>只看空白处，也能配回生成种子吗？</h2>
+<div class="plan-grid"><div><h3>加法和减法题</h3>
+<p>在同一模型和数字组内，仅用答案与结束标记之间的空白带匹配四轮输出。{fmt(groups)} / {fmt(total)} 组全部配对正确。逐页找距离最近的一张，{fmt(near)} / {fmt(poss)} 次选中同种子。</p></div>
+<div><h3>四任务开发图</h3><p>当同种子和同轮次对应不同图片时，空白区有 {fmt(seed)} / {fmt(sampled)} 次更接近同种子的图片。多次比较共用题目与输出。</p></div></div>
+<p class="note">这项检查衡量背景像素中的噪声关联。评估程序是否正确仍需读出答案并检查语义。</p></section>"""
+    pools=data['coverage']
+    n,single,changed,rotated,answers,low,high,switched=pools[-1]
+    bands=''.join(f'<div class="poolrow"><span>{tag}</span><div><i style="width:{100*v/rotated:.2f}%"></i></div>{fmt(v)}</div>'
+                  for tag,v in [('单次运行',single),('五个种子',changed),('五份互斥题单',rotated)])
+    details=table(['训练池','始终 7 次','始终 8 次','可互换题数'],
+                  [[f'{row[i]:,}' for i in (0,5,6,7)] for row in pools])
+    cache=table(['训练池','新增编码','累计编码'],[[f'{v:,}' for v in row] for row in data['short_cache']])
+    pool=f"""<section id="sampling-pool"><small>CPU 采样回放 · 批量 2 · 每次 960 步</small>
+<h2>换五个种子，能读到多少道不同题？</h2>
+<div class="plan-grid"><div><h3>读到的不同题号</h3>{bands}
+<p>在 {fmt(n)} 题的训练池中，五份互不重复的题单仍有重复答案，按任务和答案去重后为 {fmt(answers)} 种。</p></div>
+<div><h3>为什么换种子增加得少？</h3><p>每路先装入 256 道题，再逐步补入新题。两路在 960 步内最多接触前 {fmt(data['prefix_limit'])} 个位置。换种子只改变在这些位置中怎么抽取。</p>
+<p>另一组对照固定每步两路的任务类别，换入未用过的题目。两种五次对照的总读取量相同。这里没有运行模型训练。</p></div></div>
+<details class="context"><summary>查看不同种子的完整曝光与短程缓存预算</summary>
+<div class="plan-grid"><div><h3>平均每题 7.5 次时</h3>{details}
+<p>中间两列统计固定索引、五个种子下曝光次数始终相同的题目。最后一列是另一组对照，可在同任务、同一路内互换第八轮的成员。</p></div>
+<div><h3>每档只运行 960 步时</h3>{cache}
+<p>假设已缓存前两档 1,024 题，依次扩量，四路补齐。只计训练编码。精简后的索引在第 961 步开始分叉，不能直接续跑长计划。</p></div></div></details></section>"""
+    return background,pool
+
+blank_html,pool_html=sample_sections(m['exposure'])
 page=f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UnityPixel 研究进度 · H3</title><style>
 *{{box-sizing:border-box}}body{{margin:0;background:#f5f8fc;color:#10213b;font:16px/1.7 system-ui,"Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}}
@@ -265,6 +296,8 @@ h1{{font-size:clamp(28px,4vw,48px);letter-spacing:-.04em;line-height:1.22;margin
 @media(max-width:800px){{.pairgrid{{grid-template-columns:1fr;gap:18px}}.cells{{grid-template-columns:repeat(24,minmax(0,1fr));gap:3px}}.cells i{{border-radius:2px}}.pairmap h3{{margin-bottom:6px}}.legend{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-size:13px}}.legend span{{gap:6px}}}}
 @media(max-width:500px){{.cells{{grid-template-columns:repeat(12,minmax(0,1fr))}}}}
 a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:4px}}
+.poolrow{{display:grid;grid-template-columns:7em 1fr 4em;align-items:center;gap:10px;margin:12px 0;font-size:14px}}
+.poolrow>div{{height:12px;border-radius:3px;background:#e7eef6;overflow:hidden}}.poolrow i{{height:100%;display:block;background:#2355cb}}.poolrow:nth-of-type(3) i{{background:#08796c}}.amount{{color:#173c87;font-variant-numeric:tabular-nums}}.poolrow b{{text-align:right}}
 .jump{{display:flex;flex-wrap:wrap;column-gap:20px;row-gap:6px;margin-top:16px;font-size:15px}}
 .coverline{{display:grid;grid-template-columns:7.3em minmax(0,1fr) 4em;gap:12px;align-items:center;padding:10px 0;font-size:14px}}
 .coverline b{{text-align:right}}.parts{{display:flex;height:17px;border-radius:4px;overflow:hidden}}
@@ -281,7 +314,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 </style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#sign">换号结果</a><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#latency">读取耗时</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
 <header><span class="tag">研究进度　/　{stamp} 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 {sum(totals)} 对题中，只有 {right} 对两题都正确。{valid} 对题的两页都能读出合法候选程序，其中 {repeated} 对仍在计算同一个函数。</p>
-<div class="jump"><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
+<div class="jump"><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
 <section id="sign"><small>历史 H3 · P24 主集 · 12 组数字 × 4 次采样 × 3 个模型</small><h2>每一格是一对加减题</h2>
 <div class="legend">{legend}</div><div class="pairgrid">{maps}</div>
 <p>每个模型有 48 对，按结果归类排列。同式复用按函数系数相同统计。合法候选要求能读出一次函数、乘数与常数绝对值正确，并含结束标记。缺合法候选表示至少一页未满足这些条件。只看首次采样，{sum(m['first_signs'][:3])} 对双页合法的候选中有 {m['first_signs'][0]} 对复用了同一函数。</p>
@@ -315,6 +348,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <details class="context"><summary>展开训练规模、四轮采样和程序判分</summary>{p22_stats}
 <p>代码使用 P17，每题四次。其余任务来自多任务开发集，每题两次。表中 48 页均为代码输出。语法、数字顺序和一次函数解析分别统计，语义判分还要求结束标记。</p></details></section>
 {repeat_html}
+{blank_html}
 <section id="seed"><small>历史 H3 · 多任务开发集 · 已复核 {m['regraded_pages']:,} 张原图</small><h2>换题和换噪声，哪一种更影响答案？</h2>
 <p>P21b 在不同迷宫使用相同种子时，{maze_same} 次比较写出了相同路径。把同一批输出交叉配对，种子不同的比较中有 {maze_cross} 次相同。</p>
 <p>横条越短，两张生成页的字形和位置越接近。0 表示前景完全相同，1 表示完全不重叠。每项任务 12 道题，各生成 4 次。通过页数按任务判分器统计。</p>
@@ -364,6 +398,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p>A、B、C 档训练池各有 256、1,024 和 4,096 题。只统计模拟微调时读到的代码题，无法判断预训练中的曝光。</p></div></div>
 <details class="context"><summary>查看各档函数数和三类题目的构成</summary>{combinations}
 <p>例如，乘数曾用作乘数，加数也曾用作加数，即使它们出现在两道不同训练题中，也计入“各自同位见过”。其余组合包括只出现一个整数和只在其他位置出现等情况。这些比例不衡量答题准确率。</p></details></section>
+{pool_html}
 <section id="compact"><small>C 档 · CPU 四进程回放 · 固定种子 42 和批量 2</small>
 <h2>只训练 960 步，哪些样本可以稍后再编码？</h2>
 <div class="plan-grid"><div><h3>先读到 {stat(f'{read_n:,}')} 道不同题</h3>{task_values}
