@@ -275,6 +275,43 @@ def sample_sections(data):
 <p>假设已缓存前两档 1,024 题，依次扩量，四路补齐。只计训练编码。精简后的索引在第 961 步开始分叉，不能直接续跑长计划。</p></div></div></details></section>"""
     return background,pool
 
+def input_diversity(data):
+    def num(x):return f'<b class="auditnum">{x:,}</b>'
+    legend=['首次见到该答案','新题面，旧答案','重复题面']
+    keys=''.join(f'<span>{s}</span>' for s in legend)
+    coverage=data['coverage']
+    videos,frames,targets,reads=data['media']
+    bars=[]
+    for n,questions,distinct in coverage:
+        counts=[distinct,questions-distinct,reads-questions]
+        labels=[f'{text} {k:,}' for text,k in zip(legend,counts,strict=True)]
+        shapes=''.join(f'<i style="width:{100*k/reads:.5f}%" title="{text}"></i>' for k,text in zip(counts,labels,strict=True))
+        bars.append(f'<div class="answerbar"><span>{n:,} 题</span><div role="img" aria-label="{"，".join(labels)}">{shapes}</div><b>{distinct:,}</b></div>')
+    baseline=table(['题库','全池期望','前缀期望','实际均值'],
+                   [[f'{n:,}',f'{a:,.2f}',f'{b:,.2f}',f'{x:,.1f}'] for n,a,b,x in data['means']])
+    first=coverage[2]
+    final=coverage[-1]
+    block=f"""<section id="answer-count"><small>CPU 采样回放 · 五项任务 · 每档 960 步</small>
+<h2>题库变大，读到的答案种类也会变多吗？</h2>
+<div class="cols"><div><div class="answerkey">{keys}</div>{''.join(bars)}
+<p class="note">每行共 {num(reads)} 次逻辑读取。右侧按任务和参考答案文本去重。主种子为 42，迷宫只计参考路线。</p></div>
+<div><p>题库从 {num(first[0])} 题扩到 {num(final[0])} 题，同样的步数里都读到 {num(first[1])} 张不同题面。答案种类从 {num(first[2])} 种变成 {num(final[2])} 种。不同加法可以得到同一个和，不同迷宫也可以沿用同一条路线。</p>
+{baseline}<p>表中对五个采样种子取平均。保留各任务实际读到的不同题数，分别从全池或前 2,430 题均匀抽取，计算答案种类的期望。</p>
+<p class="note">五次回放共享大量题目。这里只衡量训练数据的多样性，尚无新模型得分。</p></div></div></section>"""
+    good,bad,partial=data['pairs']
+    audit=table(['轮换配对','组合数','前 128 步','后 832 步'],[[label,*row] for label,row in
+                zip(['正确','错配一','错配二'],data['pairs'],strict=True)])
+    joined=f"""<section id="input-order"><small>本地真实训练视频 · CPU 解码 · 未加载模型</small>
+<h2>答案页逐步相同，题面仍能配错</h2>
+<div class="cols"><div><p>选取加法和迷宫共 {num(targets)} 种答案，每种配八张题面。小组固定一张，大组轮换题面。历史读取器已复读 {num(videos)} 段视频，共 {num(frames)} 帧。</p>
+<p>两组各有八种起始位置。故意配错的 {num(bad[0]+partial[0])} 种组合里，每种的 {num(reads)} 个位置上，答案页都和另一组相同。</p></div>
+<div><p>表中两列步数下的数字是各阶段题面相同的位置数，每步比较两个位置。</p>{audit}
+<p class="note">有 {num(bad[0])} 组错配连全程相同题面的总数也没变。正确配对应在前 128 步读到同题，之后换题。训练前需按步骤核对题号和首帧。</p></div></div></section>"""
+    return block,joined
+
+
+answer_count,input_order=input_diversity(m['diversity'])
+
 def research_controls(v):
     def fact(text):return f'<b class="finding">{text}</b>'
     s,f,pairs,last,pages,linear,offset,factor,ok=v['roles']
@@ -345,10 +382,11 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 .higher{{margin:12px 0}}.higher .row{{gap:0 12px;font-size:14px}}.higher>div:last-child{{margin-top:4px;background:#edf2f7;border-radius:4px;overflow:hidden}}.higher i{{display:block;height:10px;background:#17776a}}.higher+.higher i{{background:#4067ba}}.trial{{color:#10213b}}
 .pairhist{{min-width:0}}.pairhist>div{{display:flex;height:18px;border-radius:4px;overflow:hidden;margin:6px 0}}.pairhist p{{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:13px;margin:6px 0}}.pairhist span::before{{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}}.pairhist i:first-child,.pairhist span:first-child::before{{background:#16756a}}.pairhist i:nth-child(2),.pairhist span:nth-child(2)::before{{background:#d59a3d}}.pairhist i:last-child,.pairhist span:last-child::before{{background:#677b99}}
 .finding{{color:#173c87}}.reach{{display:grid;grid-template-columns:3.5em minmax(0,1fr) 7em;gap:10px;align-items:center;margin:12px 0;font-size:14px}}.reach b{{text-align:right}}.reach>div{{display:flex;overflow:hidden;height:14px;border-radius:3px}}.reachkey{{display:flex;flex-wrap:wrap;gap:6px 17px;color:#425b78;font-size:14px}}.reachkey span::before{{display:inline-block;content:"";width:11px;height:11px;border-radius:2px;margin-right:5px}}.reach i:first-child,.reachkey span:first-child::before{{background:#2355cb}}.reach i:nth-child(2),.reachkey span:nth-child(2)::before{{background:#08796c}}.reach i:last-child,.reachkey span:last-child::before{{background:#dae3ef}}@media(max-width:480px){{.reach{{font-size:12px;gap:5px}}}}
+.answerkey{{display:flex;flex-wrap:wrap;gap:4px 14px;color:#435c77;font-size:13px;margin:12px 0 17px}}.answerkey span:before{{display:inline-block;content:"";width:10px;height:10px;border-radius:2px;margin-right:5px}}.answerbar{{display:grid;grid-template-columns:5.1em minmax(0,1fr) 3.2em;align-items:center;gap:12px;margin:14px 0;font-size:14px}}.answerbar>div{{display:flex;border-radius:3px;height:15px;overflow:hidden}}.answerbar b{{text-align:right}}.answerbar i:first-child,.answerkey span:first-child:before{{background:#0c7467}}.answerbar i:nth-child(2),.answerkey span:nth-child(2):before{{background:#d89931}}.answerbar i:last-child,.answerkey span:last-child:before{{background:#c8d5e5}}.auditnum{{color:#173c87}}@media(max-width:480px){{.answerbar{{font-size:13px;gap:6px}}}}
 </style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#sign">换号结果</a><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#latency">读取耗时</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
 <header><span class="tag">研究进度　/　{stamp} 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 {sum(totals)} 对题中，只有 {right} 对两题都正确。{valid} 对题的两页都能读出合法候选程序，其中 {repeated} 对仍在计算同一个函数。</p>
-<div class="jump"><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
+<div class="jump"><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
 <section id="sign"><small>历史 H3 · P24 主集 · 12 组数字 × 4 次采样 × 3 个模型</small><h2>每一格是一对加减题</h2>
 <div class="legend">{legend}</div><div class="pairgrid">{maps}</div>
 <p>每个模型有 48 对，按结果归类排列。同式复用按函数系数相同统计。合法候选要求能读出一次函数、乘数与常数绝对值正确，并含结束标记。缺合法候选表示至少一页未满足这些条件。只看首次采样，{sum(m['first_signs'][:3])} 对双页合法的候选中有 {m['first_signs'][0]} 对复用了同一函数。</p>
@@ -435,6 +473,8 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <details class="context"><summary>查看各档函数数和三类题目的构成</summary>{combinations}
 <p>例如，乘数曾用作乘数，加数也曾用作加数，即使它们出现在两道不同训练题中，也计入“各自同位见过”。其余组合包括只出现一个整数和只在其他位置出现等情况。这些比例不衡量答题准确率。</p></details></section>
 {pool_html}
+{answer_count}
+{input_order}
 <section id="compact"><small>C 档 · CPU 四进程回放 · 固定种子 42 和批量 2</small>
 <h2>只训练 960 步，哪些样本可以稍后再编码？</h2>
 <div class="plan-grid"><div><h3>先读到 {stat(f'{read_n:,}')} 道不同题</h3>{task_values}
