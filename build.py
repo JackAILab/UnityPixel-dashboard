@@ -275,6 +275,39 @@ def sample_sections(data):
 <p>假设已缓存前两档 1,024 题，依次扩量，四路补齐。只计训练编码。精简后的索引在第 961 步开始分叉，不能直接续跑长计划。</p></div></div></details></section>"""
     return background,pool
 
+def research_controls(v):
+    def fact(text):return f'<b class="finding">{text}</b>'
+    s,f,pairs,last,pages,linear,offset,factor,ok=v['roles']
+    roles=f"""<section id="number-role"><small>历史 H3 · P24 主集 · 12 组数字</small>
+<h2>记住第二个数，用对它了吗？</h2>
+<div class="cols"><div><p>题目要求先用第二个数乘 x，再加第一个数。同一组数字互换位置，固定模型和采样种子，比较两次生成。</p>
+<p>在 {fact(pairs)} 对题中，两页都保留各自第二个数、都没写出第一个数的有 {fact(s)} 对。反过来只留第一个数的有 {fact(f)} 对。两页允许出现其他无关数字。</p>
+<p class="note">按单页看，最后一个数字串与第二个数相同的有 {fact(ratio([last,pages]))} 页。此处是已完成的主集分析，绑定扩展仍待核实。</p></div>
+<div class="insight"><strong>{fact(ratio([offset,linear]))} 个一次式</strong><p>把第二个数写成了常数项。把它用作乘数的有 {fact(ratio([factor,linear]))} 个。两种情况可重叠。</p>
+<strong>{fact(ratio([ok,pages]))} 页</strong><p>通过语义判分。分母含解析失败和常数式。</p></div></div></section>"""
+    high,count,step=v['influence']
+    names=['全程',f'移除第 {step} 步','末 240 步']
+    chart=table(['代码局部损失','P20a','P20b','P20c'],[[name,*[f'{z:.6f}' for z in row]] for name,row in zip(names,v['loss'],strict=True)])
+    loss=f"""<section id="loss-check"><small>历史 H3 · 同一步配对 · 仅代码任务所在一路</small>
+<h2>一个训练步能改变均值排序</h2>
+<div class="cols"><div>{chart}</div><div><p>P20b 有 {fact(ratio([high,count]))} 步的局部损失高于 P20a，全程均值却略低。在逐步剔除检查中，仅移除第 {fact(step)} 步会让这两组的均值排序翻转。</p>
+<p class="note">剔除只用于检查敏感性，原始记录完整保留。另一条并行数据流没有逐步损失，不能从这里推断整批损失或泛化能力。</p></div></div></section>"""
+    spans=[]
+    for length,a,b,n in v['routes']:
+        labels=[f'直接见过 {a:,}',f'拼接新增 {b-a:,}',f'仍未覆盖 {n-b:,}']
+        marks=''.join(f'<i title="{title}" style="width:{100*q/n:.5f}%"></i>' for title,q in zip(labels,[a,b-a,n-b],strict=True))
+        spans.append(f'<div class="reach"><span>{length} 步</span><div role="img" aria-label="{"，".join(labels)}">{marks}</div><b>{b:,}/{n:,}</b></div>')
+    _,trained,reachable,total=v['routes'][1]
+    routes=f"""<section id="route-library"><small>CPU 组合枚举 · v1 迷宫训练池 · 无模型预测</small>
+<h2>允许拼接一次，训练路线能覆盖多少种走法？</h2>
+<div class="cols"><div><div class="reachkey"><span>直接见过</span><span>拼接新增</span><span>仍未覆盖</span></div>{''.join(spans)}
+<p class="note">右列为至多拼接一次能形成的路线数 / 可能成为最短路的路线总数。每行单独归一化。</p></div>
+<div><p>固定 7×7 网格，从左上走到右下，只能上下左右移动。训练答案中有 {fact(trained)} 种不同的 14 步走法。只用这些同长度路线，在同一步、同一格换用另一条路线的后半段，就能形成 {fact(ratio([reachable,total]))} 种可能的 14 步最短路。</p>
+<p class="note">图中各行允许不同长度的训练片段在同一格衔接。覆盖一种走法，不代表模型能根据墙的位置选中它。</p></div></div></section>"""
+    return roles,loss,routes
+
+role_section,loss_section,route_section=research_controls(m['controls'])
+
 blank_html,pool_html=sample_sections(m['exposure'])
 page=f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UnityPixel 研究进度 · H3</title><style>
@@ -311,15 +344,17 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 @media(max-width:440px){{.coverline{{font-size:12px;grid-template-columns:6.9em minmax(0,1fr) 3.6em;gap:6px}}.jump{{font-size:14px;column-gap:14px}}}}
 .higher{{margin:12px 0}}.higher .row{{gap:0 12px;font-size:14px}}.higher>div:last-child{{margin-top:4px;background:#edf2f7;border-radius:4px;overflow:hidden}}.higher i{{display:block;height:10px;background:#17776a}}.higher+.higher i{{background:#4067ba}}.trial{{color:#10213b}}
 .pairhist{{min-width:0}}.pairhist>div{{display:flex;height:18px;border-radius:4px;overflow:hidden;margin:6px 0}}.pairhist p{{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:13px;margin:6px 0}}.pairhist span::before{{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}}.pairhist i:first-child,.pairhist span:first-child::before{{background:#16756a}}.pairhist i:nth-child(2),.pairhist span:nth-child(2)::before{{background:#d59a3d}}.pairhist i:last-child,.pairhist span:last-child::before{{background:#677b99}}
+.finding{{color:#173c87}}.reach{{display:grid;grid-template-columns:3.5em minmax(0,1fr) 7em;gap:10px;align-items:center;margin:12px 0;font-size:14px}}.reach b{{text-align:right}}.reach>div{{display:flex;overflow:hidden;height:14px;border-radius:3px}}.reachkey{{display:flex;flex-wrap:wrap;gap:6px 17px;color:#425b78;font-size:14px}}.reachkey span::before{{display:inline-block;content:"";width:11px;height:11px;border-radius:2px;margin-right:5px}}.reach i:first-child,.reachkey span:first-child::before{{background:#2355cb}}.reach i:nth-child(2),.reachkey span:nth-child(2)::before{{background:#08796c}}.reach i:last-child,.reachkey span:last-child::before{{background:#dae3ef}}@media(max-width:480px){{.reach{{font-size:12px;gap:5px}}}}
 </style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#sign">换号结果</a><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#latency">读取耗时</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
 <header><span class="tag">研究进度　/　{stamp} 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 {sum(totals)} 对题中，只有 {right} 对两题都正确。{valid} 对题的两页都能读出合法候选程序，其中 {repeated} 对仍在计算同一个函数。</p>
-<div class="jump"><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
+<div class="jump"><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
 <section id="sign"><small>历史 H3 · P24 主集 · 12 组数字 × 4 次采样 × 3 个模型</small><h2>每一格是一对加减题</h2>
 <div class="legend">{legend}</div><div class="pairgrid">{maps}</div>
 <p>每个模型有 48 对，按结果归类排列。同式复用按函数系数相同统计。合法候选要求能读出一次函数、乘数与常数绝对值正确，并含结束标记。缺合法候选表示至少一页未满足这些条件。只看首次采样，{sum(m['first_signs'][:3])} 对双页合法的候选中有 {m['first_signs'][0]} 对复用了同一函数。</p>
 <p class="note">这批输出只涉及 12 组数字，重复采样不增加独立题数。为区分格式失败与指令失效，后续分别跟踪合法候选率、同式复用率和两题同时答对的比例。</p></section>
 {stroke_html}
+{role_section}
 {span_html}
 <section id="p25"><div class="row"><h2>P25 · 指令反转配对</h2><small>绑定扩展 · {status[state['binding']]}</small></div>{armtable}
 <p>两组各 192 题，独立初始化，使用相同的初始参数。离线回放确认每题 5 次，逐步目标页一致。开发集共 128 题、64 对，主指标按 6 个数字块等权统计整组正确率。</p>
@@ -368,6 +403,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <article id="scale-curve"><small>历史训练 · P19 系列</small><h2>训练题数与 P17 首采正确率</h2>
 {curve([(n,a/b*100) for n,s,a,b in m['p17_scale']],100,'%','训练题数与开发集首采正确率','#067766')}
 <p>各点的训练步数、位数分层不同。此图描述历史观测，无法据此拟合受控的规模定律。</p><details><summary>展开样本量和步数</summary>{p17}</details></article></div>
+{loss_section}
 {cost_html}
 <section id="latency"><small>历史 H3 · {lat['models']} 次实验 · 四卡训练事件</small>
 <h2>同一道题，第一次读要多等多久？</h2><div class="cols"><div>{reads}</div>
@@ -408,6 +444,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p>已缓存的题可覆盖其中 {stat(hit)} 道。为让四个编码进程的分片都满四条，首次编码还会包含 {stat(padding)} 条暂时用不到的记录。按历史速率，推迟的工作约合 {stat(f'{low:.2f}–{high:.2f}')} GPU 小时。若继续扩量，仍需补齐。</p></div></div>
 <p class="note">第 961 步两套索引就会读到不同题目。不能延长短索引训练，也不能跨索引恢复。真实潜变量和 GPU 速度尚未核验。</p></section>
 {carry_html}
+{route_section}
 <section id="coverage"><small>离线训练清单 · 固定 12 道迷宫开发题</small><h2>有几道新迷宫能沿用训练中的路线？</h2>
 <p>在 256 题这一档，只有一道迷宫的参考路径在训练中出现过。如果允许任何合法最短路，已有路径可以覆盖八道。每次都选训练中最常见的路径，只能答对一道。</p>
 {coverage}<p class="note">按实际读到的训练答案去重。每道开发题都检查是否至少存在一条可用路径。表中记录答案覆盖，不代表模型能选出正确路线。各档训练中均未发现与这 12 道迷宫相同或对称等价的网格。</p></section>
@@ -422,6 +459,6 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <details class="context"><summary>如何估算新增评估的时间？</summary>
 <p>历史 H3 每批并行生成两页。只取较慢一路的生成调用，平均每批 {stat(f'{call:.2f}')} 秒。对比同一作业和模型连续 {stat(intervals)} 个批次间隔，实际落盘间隔平均 {stat(f'{wall:.2f}')} 秒。另用 P24 的进度计数核对，合计相当于 {stat(counts)} 个批次，平均 {stat(f'{observed:.2f}')} 秒。</p>
 <p>新预算按落盘间隔估算新增批次，不重复计算原来的 96 页。计时排除了恢复时复制的旧页。无法单独拆分解码、同步和写盘时间。</p></details></section>
-<section><h2>实验时间线</h2><p>12 月 23 日　P23 同模板留出评估完成。<br>12 月 26 日　P24 主集完成，绑定扩展终态待查。<br>12 月 27 日　复算原图，核对历史步序，验证 P25 打包及读取器恢复，核对三档答案覆盖与编码分配。<br>12 月 27 日　重新解码多任务开发原图，比较换题与换噪声的影响，复核断点重跑差异。<br>12 月 27 日　复核 P22 两组模型、等噪声迷宫对照和首档 256 题的逐任务曝光。<br>12 月 27 日　拆解 P24 换号表现、P25 反转题构成与历史同题读取耗时。<br>12 月 27 日　核对代码题中的整数曝光，复算分批编码、评估预算与断点容量。</p></section>
+<section><h2>实验时间线</h2><p>12 月 23 日　P23 同模板留出评估完成。<br>12 月 26 日　P24 主集完成，绑定扩展终态待查。<br>12 月 27 日　复算原图，核对历史步序，验证 P25 打包及读取器恢复，核对三档答案覆盖与编码分配。<br>12 月 27 日　重新解码多任务开发原图，比较换题与换噪声的影响，复核断点重跑差异。<br>12 月 27 日　复核 P22 两组模型、等噪声迷宫对照和首档 256 题的逐任务曝光。<br>12 月 27 日　拆解 P24 换号表现、P25 反转题构成与历史同题读取耗时。<br>12 月 27 日　核对代码题中的整数曝光，复算分批编码、评估预算与断点容量。<br>12 月 28 日　核对 P24 数字角色、P20 局部损失和训练路线组合覆盖。</p></section>
 <footer><a href="./#start">复核与接手</a><a href="metrics.json">查看汇总数据</a><a href="./#team">团队分工</a></footer></main></body></html>"""
 (root/'research.html').write_bytes(page.encode())
