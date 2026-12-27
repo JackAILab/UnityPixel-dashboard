@@ -170,6 +170,27 @@ def higher_bar(label,pair):
     n,total=pair
     return (f'<div class="higher"><div class="row"><span>{label}</span><b>{fraction(pair)} · {n/total:.1%}</b></div>'
             f'<div><i style="width:{100*n/total:.2f}%"></i></div></div>')
+es_n,es_ok,es_invalid,es_digits,es_add,es_keep,es_views,es_line=diag['spanish']
+es_bars=''.join(higher_bar(label,(count,es_n)) for label,count in zip(
+    ['原判分无法解析','其中数字与顺序正确','删一段字母后系数正确','再要求保留关键词'],
+    (es_invalid,es_digits,es_add,es_keep),strict=True))
+span_html=f"""<section id="spanish"><small>历史 H3 · P24 西语题 · 事后诊断</small>
+<h2>数字写对了，为什么程序仍然答错？</h2>
+<div class="cols"><div>{es_bars}</div><div>
+<p>原始成绩为 {trial(fraction([es_ok,es_n]))}。有 {trial(es_digits)} 页的数字和顺序完全正确，程序却无法解析。其中 {trial(es_add)} 页只需去掉乘号和数字之间的一段字母就能得到正确函数。保留 Python 关键词后只剩 {trial(es_keep)} 页。</p>
+<p class="note">每条都按全部西语页计算。各行依次缩小范围，不能相加。改写结果只用于定位问题，原始分数不变。</p></div></div>
+<details class="context"><summary>这些字母会随 OCR 读法变化吗？</summary>
+<p>用灰度、二值化和微移取样框等 {trial(es_views)} 种读法复查原图。上述 {trial(es_add)} 页在固定字符格中都读到了相同字母，整行都不变的有 {trial(es_line)} 页。仅改变读法，没有一道原来答错的西语题变成正确。</p>
+<p>只在原解析失败时查找恰好一段可去掉的字母，不动数字、变量和符号。再比对函数系数。去除空白后，这些结果与同数字、同种子的原模板输出完全相同。两种问法本来就要求同一函数，仍需通过反转题检验指令响应。</p></details></section>"""
+cost_runs,cost_attempts,cost_h,cost_extra,cost_reads,cost_uids,cost_per_read,cost_per_uid=diag['unit_cost']
+unit_cost_table=table(['训练样本口径','计数','GPU 小时 / 千题'],[
+    ['保留题次',f'{cost_reads:,}',f'{cost_per_read:.3f}'],
+    ['各实验内去重',f'{cost_uids:,}',f'{cost_per_uid:.3f}']])
+cost_html=f"""<section id="unit-cost"><small>历史 H3 · 四卡作业 · 含重试</small>
+<h2>每千题用了多少 GPU 小时？</h2>
+<div class="cols"><div>{unit_cost_table}</div><div><p>同一批 {trial(cost_runs)} 个训练实验、{trial(cost_attempts)} 次资源分配，合计 {trial(f'{cost_h:.3f}')} GPU 小时。只统计完成的作业会漏掉 {trial(f'{cost_extra:.3f}')} GPU 小时。部分中断前的更新保留了下来。</p></div></div>
+<p class="note">保留题次按最终训练进度计算，重复学习同一道题会再次计入。各实验内去重时，同一题在一个实验里只计一次，跨实验分别计数。两行都包含作业内评测，不含独立编码和单独评测作业。这批分配已计入历史总额。</p></section>"""
+route_total,route_before=diag['reviewed_route']
 up=diag['sign_up']
 motion=table(['输出','题对','符号重心'],[[name,n,f'上移 {v:.3f} px'] for name,(n,v) in
     zip(['P19d2','P19e','P22e','数字组等权'],up,strict=True)])
@@ -260,12 +281,13 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 </style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#sign">换号结果</a><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#latency">读取耗时</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
 <header><span class="tag">研究进度　/　{stamp} 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 {sum(totals)} 对题中，只有 {right} 对两题都正确。{valid} 对题的两页都能读出合法候选程序，其中 {repeated} 对仍在计算同一个函数。</p>
-<div class="jump"><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
+<div class="jump"><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
 <section id="sign"><small>历史 H3 · P24 主集 · 12 组数字 × 4 次采样 × 3 个模型</small><h2>每一格是一对加减题</h2>
 <div class="legend">{legend}</div><div class="pairgrid">{maps}</div>
 <p>每个模型有 48 对，按结果归类排列。同式复用按函数系数相同统计。合法候选要求能读出一次函数、乘数与常数绝对值正确，并含结束标记。缺合法候选表示至少一页未满足这些条件。只看首次采样，{sum(m['first_signs'][:3])} 对双页合法的候选中有 {m['first_signs'][0]} 对复用了同一函数。</p>
 <p class="note">这批输出只涉及 12 组数字，重复采样不增加独立题数。为区分格式失败与指令失效，后续分别跟踪合法候选率、同式复用率和两题同时答对的比例。</p></section>
 {stroke_html}
+{span_html}
 <section id="p25"><div class="row"><h2>P25 · 指令反转配对</h2><small>绑定扩展 · {status[state['binding']]}</small></div>{armtable}
 <p>两组各 192 题，独立初始化，使用相同的初始参数。离线回放确认每题 5 次，逐步目标页一致。开发集共 128 题、64 对，主指标按 6 个数字块等权统计整组正确率。</p>
 <p>在 P24 主集加减指令对中，共用噪声时有 {reuse_same} 对合法候选复用同一表达式。交叉换种子后仍有 {reuse_cross} 对复用。分母只含双页合法的候选对，分别来自 144 和 432 次配对。</p>
@@ -312,6 +334,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <article id="scale-curve"><small>历史训练 · P19 系列</small><h2>训练题数与 P17 首采正确率</h2>
 {curve([(n,a/b*100) for n,s,a,b in m['p17_scale']],100,'%','训练题数与开发集首采正确率','#067766')}
 <p>各点的训练步数、位数分层不同。此图描述历史观测，无法据此拟合受控的规模定律。</p><details><summary>展开样本量和步数</summary>{p17}</details></article></div>
+{cost_html}
 <section id="latency"><small>历史 H3 · {lat['models']} 次实验 · 四卡训练事件</small>
 <h2>同一道题，第一次读要多等多久？</h2><div class="cols"><div>{reads}</div>
 <div class="insight"><strong>{lat['slower']:,} / {lat['matched']:,} 组首次更慢</strong>
@@ -322,7 +345,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p>同题图排除三次中任一次属于启动、恢复或保存后首步的组合，每次取两个序列并行伙伴中较慢的一方。记录含 {lat['updates']-lat['logical']} 次未计入最终进度的更新。没有直接的缓存命中记录。</p></details></section>
 <section><small>历史 H3 · P21b 断点复核</small><h2>恢复后题序一致，更新也相同吗？</h2>
 <p>从第 240 步继续的两段记录中，{steps} 步输入顺序和学习率全部匹配。主进程局部损失有 {loss_match} 步完全一致，梯度范数有 {grad_match} 步完全一致，首次差异出现在第 {first_change} 步。现有记录不足以定位原因。</p>
-<p>已用 CPU 小模型验证跨预热边界的恢复和异常检测。真实四卡短训尚未提交。离线演练覆盖 {trials} 个提交场景，重复调用均未触发第二次模拟提交。其中 {recovered} 次在丢失最终回复后，通过核对远端回执副本恢复了模拟作业号。</p></section>
+<p>已用 CPU 小模型验证跨预热边界的恢复和异常检测。真实四卡短训尚未提交。离线演练覆盖 {trials} 个提交场景，重复调用均未触发第二次模拟提交。其中 {recovered} 次在丢失最终回复后，通过核对远端回执副本恢复了模拟作业号。</p><p class="note" id="route-check">另测 {route_total} 个传输审查场景，其中 {route_before} 个在模拟发送前停止。所有外部命令均被拦截，没有提交真实作业。</p></section>
 <section id="stage-a"><small>Stage A · 本地数据检查 · 待训练</small><h2>首档 256 题，实际会读到哪些样本？</h2>
 <div class="cols"><div>{stage}</div><div><p>训练视频 {a['frames']:,} 帧，另有 {a['dev']} 段仅含题面的开发视频，共 {a['dev_frames']:,} 帧。已核对媒体解码，尚未运行模型预编码。</p>
 <p>用合成张量回放四个读取器，共读取 {a['reads']:,} 次。扣除序列并行副本后有 {a['logical']:,} 次逻辑曝光。各有一半题目出现 7 次和 8 次，在第 {'、'.join(map(str,a['restarts']))} 步重启后题序一致。</p></div></div></section>
