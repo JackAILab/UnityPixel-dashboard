@@ -204,6 +204,26 @@ carry_html=f"""<section id="carry"><small>P26 · 合成加法对照 · 无模型
 <details class="context"><summary>扩量后，题面没见过，答案图也没见过吗？</summary>
 <p>两套诊断的题面与训练池逐像素相同的有 {trial(fraction(diag['inputs']))} 张。按下方三份计划回放训练清单，新增 48 对中仅 {trial(diag['shared'])} 对在三档中都未出现过任一侧的答案图。</p>
 {exposure}<p class="note">表中每个题对只算一次。上方评分还包括加数换序和两个种子的重复测量。清单回放只反映计划曝光。</p></details></section>"""
+def pair_histogram(name,counts):
+    labels=('两题都对','只对一题','两题都错')
+    values=[f'{k} {n:,}' for k,n in zip(labels,counts,strict=True)]
+    segments=''.join(f'<i style="width:{n*100/sum(counts):.3f}%"></i>' for n in counts)
+    key=''.join(f'<span>{label}</span>' for label in values)
+    return f'<div class="pairhist"><b>{name}</b><div aria-hidden="true">{segments}</div><p>{key}</p></div>'
+rotations=table(['模型','首轮通过','至少一次','四次全对','通过页数'],
+    [[name,rate(a,36),rate(b,36),rate(c,36),rate(total,144)]
+     for name,(a,b,c,total) in zip(['P19c','P19d2','P19e','P20d','P22e'],diag['rotations'],strict=True)])
+histograms=''.join(pair_histogram(name,v) for name,v in zip(['共用种子','交换轮次'],diag['paired'],strict=True))
+c,e=diag['rotations'][0],diag['rotations'][-1]
+repeat_html=f"""<section id="rotations"><small>历史 H3 · P17 与 P23 · 同一批 36 道代码题</small>
+<h2>同一道题，四次都能答对吗？</h2>
+<div class="cols"><div>{rotations}</div><div><p>每题生成四次。P19c 与 P22e 的通过页数只差 {trial(c[3]-e[3])} 页，四次都答对的题数却相差 {trial(c[2]-e[2])} 道。若只看至少一次通过，P22e 反而领先。</p>
+<p class="note">首轮衡量第一次作答。至少一次通过假定有判分器可挑出正确结果。四轮仍然只有 36 道题。</p></div></div>
+<details class="context"><summary>只改变配对方式，为什么两题都对的次数会变？</summary>
+<p>扩展到全部历史代码评测，P17 有 11 个模型，P23 有 5 个。先选同一模型下共用种子的两道题，再交换两题的采样轮次。两种配法里每张图都出现三次。</p>
+<div class="cols">{histograms}</div>
+<p>共用种子时，两题都对和两题都错各增加 {trial(diag['paired'][0][0]-diag['paired'][1][0])} 次，逐页成绩不变。函数头及第二行截至乘号的区域在 {trial(fraction(diag['closer']))} 次比较中更相似。</p>
+<p class="note">这些配对重复使用原图。P23 仅能核对计划种子与归档噪声表。按模型和题目分组，四次中有对有错的情况里，前两轮未发现的占 {trial(fraction(diag['missed']))}。</p></details></section>"""
 page=f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UnityPixel 研究进度 · H3</title><style>
 *{{box-sizing:border-box}}body{{margin:0;background:#f5f8fc;color:#10213b;font:16px/1.7 system-ui,"Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}}
@@ -236,10 +256,11 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 @media(max-width:800px){{.plan-grid{{grid-template-columns:1fr;gap:4px}}}}
 @media(max-width:440px){{.coverline{{font-size:12px;grid-template-columns:6.9em minmax(0,1fr) 3.6em;gap:6px}}.jump{{font-size:14px;column-gap:14px}}}}
 .higher{{margin:12px 0}}.higher .row{{gap:0 12px;font-size:14px}}.higher>div:last-child{{margin-top:4px;background:#edf2f7;border-radius:4px;overflow:hidden}}.higher i{{display:block;height:10px;background:#17776a}}.higher+.higher i{{background:#4067ba}}.trial{{color:#10213b}}
+.pairhist{{min-width:0}}.pairhist>div{{display:flex;height:18px;border-radius:4px;overflow:hidden;margin:6px 0}}.pairhist p{{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:13px;margin:6px 0}}.pairhist span::before{{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}}.pairhist i:first-child,.pairhist span:first-child::before{{background:#16756a}}.pairhist i:nth-child(2),.pairhist span:nth-child(2)::before{{background:#d59a3d}}.pairhist i:last-child,.pairhist span:last-child::before{{background:#677b99}}
 </style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#sign">换号结果</a><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#latency">读取耗时</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
 <header><span class="tag">研究进度　/　{stamp} 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 {sum(totals)} 对题中，只有 {right} 对两题都正确。{valid} 对题的两页都能读出合法候选程序，其中 {repeated} 对仍在计算同一个函数。</p>
-<div class="jump"><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#carry">进位规则 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
+<div class="jump"><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
 <section id="sign"><small>历史 H3 · P24 主集 · 12 组数字 × 4 次采样 × 3 个模型</small><h2>每一格是一对加减题</h2>
 <div class="legend">{legend}</div><div class="pairgrid">{maps}</div>
 <p>每个模型有 48 对，按结果归类排列。同式复用按函数系数相同统计。合法候选要求能读出一次函数、乘数与常数绝对值正确，并含结束标记。缺合法候选表示至少一页未满足这些条件。只看首次采样，{sum(m['first_signs'][:3])} 对双页合法的候选中有 {m['first_signs'][0]} 对复用了同一函数。</p>
@@ -271,6 +292,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p class="note">两次评测的题面、编码和噪声相同。训练只共享 {m['p22']['shared']} 种代码函数，代码曝光从 {run_c['code_exposures']:,} 次增至 {run_e['code_exposures']:,} 次。任务配比和恢复经历也不同，无法将差异归因于扩量。</p>
 <details class="context"><summary>展开训练规模、四轮采样和程序判分</summary>{p22_stats}
 <p>代码使用 P17，每题四次。其余任务来自多任务开发集，每题两次。表中 48 页均为代码输出。语法、数字顺序和一次函数解析分别统计，语义判分还要求结束标记。</p></details></section>
+{repeat_html}
 <section id="seed"><small>历史 H3 · 多任务开发集 · 已复核 {m['regraded_pages']:,} 张原图</small><h2>换题和换噪声，哪一种更影响答案？</h2>
 <p>P21b 在不同迷宫使用相同种子时，{maze_same} 次比较写出了相同路径。把同一批输出交叉配对，种子不同的比较中有 {maze_cross} 次相同。</p>
 <p>横条越短，两张生成页的字形和位置越接近。0 表示前景完全相同，1 表示完全不重叠。每项任务 12 道题，各生成 4 次。通过页数按任务判分器统计。</p>
