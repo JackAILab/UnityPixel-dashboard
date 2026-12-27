@@ -33,6 +33,11 @@ scores=table(['模型','P23 首采','P24 原题','同式改写','换运算'],[[k
 scale=table(['题数','960 步未见','较上档新见'],[[f'{v:,}' for v in row] for row in m['sampler']])
 views=table(['训练池','读到的题面','读到的答案页','共用顺序偏差','分开顺序偏差'],
             [[f'{n:,}',f'{u:,}',f'{v:,}',f'{a:.2f}',f'{b:.2f}'] for n,u,v,a,b in m['sample_views']])
+def reference_row(name,cold,warm=None):
+    return [name,f"{cold[0]:.2f}",f"{warm[0]:.2f}" if warm else '—',f"{cold[1]:.2f}"]
+a0,b0,b1,b2,b3=m['forecast']
+summary=table(['训练池 · 更新步数','重新编码','复用通过后','新断点 GiB'],[
+    reference_row('256 · 960',a0),reference_row('1,024 · 960',b0,b1),reference_row('1,024 · 3,840',b2,b3)])
 budget=table(['题数','更新步数','估算 GPU 小时'],[[f'{n:,}',f'{s:,}',f'{h:.2f}'] for n,s,h in m['compute']])
 p17=table(['训练题','更新步数','P17 首采'],[[n,s,ratio([a,b])] for n,s,a,b in m['p17_scale']])
 multi=table(['代码','复制','加法','迷宫','场景'],[list(map(ratio,m['p20d_primary']))])
@@ -57,7 +62,7 @@ h1{{font-size:clamp(28px,4vw,48px);letter-spacing:-.04em;line-height:1.22;margin
 <p>两组各 192 题，独立初始化，使用相同的初始参数。离线回放确认每题 5 次，逐步目标页一致。开发集共 128 题、64 对，主指标按 6 个数字块等权统计整组正确率。</p>
 <p class="note">绑定扩展最后可核记录为 104 / 1,440 份元数据，尚无可报告的 P25 模型分数。下一步先核实归档、候选程序覆盖率和换符号表现，再决定训练次序。</p></section>
 <div class="grid"><article><small>冻结模型 · 开发集</small><h2>同模板与新指令</h2>{scores}<p>P23 按 24 题首采计。P24 三列按 12 组数字的四采生成页计，组内共享噪声。1,152 页原图已经重新判分。</p><a href="./#case">比较原题、目标与真实预测 →</a></article>
-<article><small>历史训练 · P20d</small><h2>五任务首采通过数</h2>{multi}<p>256 题训练 960 步。代码使用 P17，其余使用多任务开发集。各任务 12 题，按语义或任务验证器计分。</p><h3>第三轮记账下限　≥ {m['history_gpu_hours']:.2f} GPU 小时</h3><p>含评估、抢占、超时及失败开销。未核实的后续时间不计入。</p></article></div>
+<article><small>历史训练 · P20d</small><h2>五任务首采通过数</h2>{multi}<p>256 题训练 960 步。代码使用 P17，其余使用多任务开发集。各任务 12 题，按语义或任务验证器计分。</p><h3>历史累计 ≥ {m['all_historical_gpu_hours']:.2f} GPU 小时</h3><p>截至 12 月 26 日 08:16 的历史快照，按作业去重共 {m['historical_jobs']} 次分配。已含第三轮至少 {m['history_gpu_hours']:.2f} GPU 小时。抢占和失败按占用时间计，未知终态只计已观察部分。</p></article></div>
 <div class="grid" id="history"><article><small>历史训练 · P19e</small><h2>训练损失随更新步数变化</h2>
 {curve([((i+1)*30,v) for i,v in enumerate(m['p19e_loss'])],0.2,'','P19e 每 30 步局部流匹配损失均值','#174bd6')}
 <p>每 30 步的主进程局部流匹配损失均值。四卡历史步时中位数 {m['p19e_seconds']:.3f} 秒。缺少全秩损失，不能解释为全局均值。</p></article>
@@ -69,6 +74,9 @@ h1{{font-size:clamp(28px,4vw,48px);letter-spacing:-.04em;line-height:1.22;margin
 <section><small>离线回放 · 960 步 · 种子 42</small><h2>读到的题面与答案页有多少种？</h2>{views}
 <p>题面和答案页分别按内容去重。4,096 题的完整训练池有 3,405 种答案页，固定预算下只读到 1,726 种。数学题可能有相同的答案，不同迷宫也可能有相同的参考路径。</p>
 <p>右侧两列表示每个读取器接收四个编码器样本的占比与 25% 相差最多几个百分点。分开编码顺序和训练顺序后，两个读取器都能接收四个来源，五个种子的逐步训练题序保持不变。数据来自采样器回放，尚无上机吞吐或精度结论。</p></section>
+<section><small>预算情景 · 四卡 · GPU 小时</small><h2>三次训练与评估预计需要多少算力？</h2>{summary}
+<p>按三次独立训练计算，全部重新编码约需 <b>{m['scenario_totals'][0]:.2f}</b> GPU 小时。若先复用 256 条训练编码、再复用同档完整缓存，预计约需 <b>{m['scenario_totals'][1]:.2f}</b> GPU 小时。缓存尚未通过上机复核。</p>
+<p>此表在训练和编码基础上，另计每 240 步保存、启动和 96 页评估等历史开销。未计抢占、排队和恢复。断点容量按全部保留估算。</p></section>
 <section><h2>实验时间线</h2><p>12 月 23 日　P23 同模板留出评估完成。<br>12 月 26 日　P24 主集完成，绑定扩展终态待查。<br>12 月 27 日　复算原图，核对历史步序，验证 P25 打包及读取器恢复，核对三档答案覆盖与编码分配。</p></section>
 <footer><a href="./#start">复核与接手</a><a href="metrics.json">查看汇总数据</a><a href="./#team">团队分工</a></footer></main></body></html>"""
 (root/'research.html').write_bytes(page.encode())
