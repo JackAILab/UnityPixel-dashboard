@@ -160,6 +160,50 @@ def stat(value):
     return f'<b class="measure">{value}</b>'
 
 
+diag=m['diagnostics']
+def trial(value):
+    return f'<b class="trial">{html.escape(str(value))}</b>'
+def fraction(pair):
+    a,b=pair
+    return f'{a:,}/{b:,}'
+def higher_bar(label,pair):
+    n,total=pair
+    return (f'<div class="higher"><div class="row"><span>{label}</span><b>{fraction(pair)} · {n/total:.1%}</b></div>'
+            f'<div><i style="width:{100*n/total:.2f}%"></i></div></div>')
+up=diag['sign_up']
+motion=table(['输出','题对','符号重心'],[[name,n,f'上移 {v:.3f} px'] for name,(n,v) in
+    zip(['P19d2','P19e','P22e','数字组等权'],up,strict=True)])
+seed_bars=''.join(higher_bar(k,row) for k,row in zip(['共用种子','交叉种子'],diag['higher'],strict=True))
+before,after=diag['sign_down']
+stroke_html=f"""<section id="strokes"><small>历史 H3 · P24 原图复算 · 事后分析</small>
+<h2>题面换成减法，模型仍写加号</h2>
+<p>两页都逐字写出正确加法答案的 {trial(up[-1][0])} 对中，减法题对应的加号墨迹重心全部略微上移。正确换成减号时，参考页重心反而下移 {trial(f'{before:.3f}')} 像素，VAE 重建页下移 {trial(f'{after:.3f}')} 像素。</p>
+<div class="cols"><div>{motion}</div><div><h3>有多少次加号上移？</h3>{seed_bars}
+<p class="note">按比较次数直接计数。只用同一模型、同一数字组内至少有两个可用种子的图片。交叉配对重复使用这些图片，比较次数增加，独立题数不变。</p></div></div>
+<details class="context"><summary>怎样测量这点变化？</summary><p>在固定字符格内，以低于灰度阈值 230 的差值加权计算墨迹重心。先在模型与数字组内平均，再对组内模型、最后对 12 个数字组等权平均。同一行其余非空字符平均上移 {trial(f"{diag['others_up']:.4f}")} 像素。局部笔画变化不能证明模型理解了减法，语义判分保持原值。</p></details></section>"""
+
+opp,options=diag['opposite']
+missing=table(['模拟条件','合法题对','两页都对 / 合法','两页都对 / 全部'],
+    [[label,rate(valid,n),rate(both,valid),rate(both,n)] for label,(both,valid,n) in
+     zip(['保留答反的题对','答反的题对缺候选'],diag['dropout'],strict=True)])
+score_html=f"""<section id="scoring"><small>P25 · 合成评分对照 · 无模型预测</small>
+<h2>按组和按数字块统计，哪一臂领先会变吗？</h2>
+<p>会。给两臂各 8 组题分别指定全对或全错，穷举 {trial(f'{options:,}')} 种组合，有 {trial(opp)} 种给出相反方向。这是组合计数，不能用来估计真实实验翻转的概率。</p>
+<p>例如，Aligned 通过的四组来自两个数字块，Mixed 通过的三组来自三个各含一组的块。按组平均，Mixed 落后 {trial(f"{diag['decrease']*100:.2f}")} 个百分点。按预定的六块等权计算，Mixed 领先 {trial(f"{diag['increase']*100:.2f}")} 个百分点。</p>
+<details class="context"><summary>只看合法题对，也会高估进步吗？</summary><p>另一组模拟中，让原先答反的题对失去合法候选。只在合法题对内计分会得到满分，按全部题对计分则完全没有提高。</p>{missing}</details></section>"""
+
+rule=table(['加法题来源','错误规则答对','逐题正确率'],
+    [[label,fraction(pair),f'{pair[0]/pair[1]:.2%}'] for label,pair in
+    zip(['原诊断页','新增诊断页','完整训练池'],diag['shortcut'],strict=True)])
+exposure=table(['总题数 × 960 步','两侧未见','只见一侧','两侧见过'],
+    [[f'{size:,}',*row] for size,row in zip([256,1024,4096],diag['seen'],strict=True)])
+carry_html=f"""<section id="carry"><small>P26 · 合成加法对照 · 无模型预测</small>
+<h2>错误的进位规则也能在原题上拿满分</h2>
+<div class="cols"><div>{rule}</div><div><p>在个位和十位，只在写出零时向高位进一。这条错误规则通过了全部原题，却在新增题对中两题都答对 {trial(fraction(diag['both']))} 次。</p>
+<p class="note">手写示例　230 + 450 = 680，235 + 455 = 690。个位分别相加得 0 和 10，规则都写零并进一，给出相同答案。</p></div></div>
+<details class="context"><summary>扩量后，题面没见过，答案图也没见过吗？</summary>
+<p>两套诊断的题面与训练池逐像素相同的有 {trial(fraction(diag['inputs']))} 张。按下方三份计划回放训练清单，新增 48 对中仅 {trial(diag['shared'])} 对在三档中都未出现过任一侧的答案图。</p>
+{exposure}<p class="note">表中每个题对只算一次。上方评分还包括加数换序和两个种子的重复测量。清单回放只反映计划曝光。</p></details></section>"""
 page=f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UnityPixel 研究进度 · H3</title><style>
 *{{box-sizing:border-box}}body{{margin:0;background:#f5f8fc;color:#10213b;font:16px/1.7 system-ui,"Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}}
@@ -191,14 +235,16 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 #compact .parts{{height:24px}}.plan-grid{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}}
 @media(max-width:800px){{.plan-grid{{grid-template-columns:1fr;gap:4px}}}}
 @media(max-width:440px){{.coverline{{font-size:12px;grid-template-columns:6.9em minmax(0,1fr) 3.6em;gap:6px}}.jump{{font-size:14px;column-gap:14px}}}}
+.higher{{margin:12px 0}}.higher .row{{gap:0 12px;font-size:14px}}.higher>div:last-child{{margin-top:4px;background:#edf2f7;border-radius:4px;overflow:hidden}}.higher i{{display:block;height:10px;background:#17776a}}.higher+.higher i{{background:#4067ba}}.trial{{color:#10213b}}
 </style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#sign">换号结果</a><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#latency">读取耗时</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
 <header><span class="tag">研究进度　/　{stamp} 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 {sum(totals)} 对题中，只有 {right} 对两题都正确。{valid} 对题的两页都能读出合法候选程序，其中 {repeated} 对仍在计算同一个函数。</p>
-<div class="jump"><a href="#p25">P25 双臂进度 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
+<div class="jump"><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#carry">进位规则 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
 <section id="sign"><small>历史 H3 · P24 主集 · 12 组数字 × 4 次采样 × 3 个模型</small><h2>每一格是一对加减题</h2>
 <div class="legend">{legend}</div><div class="pairgrid">{maps}</div>
 <p>每个模型有 48 对，按结果归类排列。同式复用按函数系数相同统计。合法候选要求能读出一次函数、乘数与常数绝对值正确，并含结束标记。缺合法候选表示至少一页未满足这些条件。只看首次采样，{sum(m['first_signs'][:3])} 对双页合法的候选中有 {m['first_signs'][0]} 对复用了同一函数。</p>
 <p class="note">这批输出只涉及 12 组数字，重复采样不增加独立题数。为区分格式失败与指令失效，后续分别跟踪合法候选率、同式复用率和两题同时答对的比例。</p></section>
+{stroke_html}
 <section id="p25"><div class="row"><h2>P25 · 指令反转配对</h2><small>绑定扩展 · {status[state['binding']]}</small></div>{armtable}
 <p>两组各 192 题，独立初始化，使用相同的初始参数。离线回放确认每题 5 次，逐步目标页一致。开发集共 128 题、64 对，主指标按 6 个数字块等权统计整组正确率。</p>
 <p>在 P24 主集加减指令对中，共用噪声时有 {reuse_same} 对合法候选复用同一表达式。交叉换种子后仍有 {reuse_cross} 对复用。分母只含双页合法的候选对，分别来自 144 和 432 次配对。</p>
@@ -208,6 +254,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p>在这几组中，目标符号分别与指令中先提及哪个变量（{stat(mention)} 组）、定义时的变量名顺序（{stat(names)} 组）或第一个定义中的符号（{stat(symbol)} 组）完全对应。筛选后只看这些线索也能区分正负，因此保留全部题对做主分析。这里没有使用模型的生成答案。</p></details>
 <details class="context" id="storage"><summary>短训和两个正式臂需要多少存储？</summary>
 <p>按历史断点和编码分片大小估算，短训约 {stat(f'{disk_smoke:.2f}')} GiB，Aligned 与 Mixed 分别约 {stat(f'{disk_a:.2f}')} 和 {stat(f'{disk_b:.2f}')} GiB。主要文件合计约 {stat(f'{disk_total:.2f}')} GiB。评测输出、日志、临时文件及中断副本另计。这些是容量估计，尚未核实可用空间。</p></details></section>
+{score_html}
 <section id="inputs"><small>P25 · 训练清单与像素检查 · 未使用模型输出</small>
 <h2>两组共用的反转题只有 {m['training_pairs'][0][1]} 对</h2>
 <p>两组的训练目标页逐一相同，但题面不同。反转对指数字和其他条件相同、只改动指令动词就需要换号的两道题。“两题共用”表示这一对题的两张输入都出现在另一臂。数字组只计包含反转对的组。</p>
@@ -280,6 +327,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <div class="range"><span>先编码 {stat(f'{encode:,}')} 条</span><span>推迟 {stat(f'{later:,}')} 条</span></div>
 <p>已缓存的题可覆盖其中 {stat(hit)} 道。为让四个编码进程的分片都满四条，首次编码还会包含 {stat(padding)} 条暂时用不到的记录。按历史速率，推迟的工作约合 {stat(f'{low:.2f}–{high:.2f}')} GPU 小时。若继续扩量，仍需补齐。</p></div></div>
 <p class="note">第 961 步两套索引就会读到不同题目。不能延长短索引训练，也不能跨索引恢复。真实潜变量和 GPU 速度尚未核验。</p></section>
+{carry_html}
 <section id="coverage"><small>离线训练清单 · 固定 12 道迷宫开发题</small><h2>有几道新迷宫能沿用训练中的路线？</h2>
 <p>在 256 题这一档，只有一道迷宫的参考路径在训练中出现过。如果允许任何合法最短路，已有路径可以覆盖八道。每次都选训练中最常见的路径，只能答对一道。</p>
 {coverage}<p class="note">按实际读到的训练答案去重。每道开发题都检查是否至少存在一条可用路径。表中记录答案覆盖，不代表模型能选出正确路线。各档训练中均未发现与这 12 道迷宫相同或对称等价的网格。</p></section>
