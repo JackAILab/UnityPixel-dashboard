@@ -63,22 +63,69 @@ def seed_comparison():
 maze_same,maze_cross=map(ratio,m['maze_seed_exact'])
 reuse_same,reuse_cross=map(ratio,m['response_reuse'])
 steps,loss_match,grad_match,first_change=m['repeated_steps']
+run_c,run_e=m['p22']['models']
+task_names=['代码','复制','加法','迷宫','场景']
+def task_pair(i):
+    def cell(key,r):
+        v=r['first'][i]
+        assert type(v)==int and 0<=v<=12
+        return (f'<div class="contrast {key}"><b>{v}/12</b><div aria-hidden="true">'
+                f'<i style="width:{100*v/12:.2f}%"></i></div></div>')
+    return '<div class="compare"><span>'+task_names[i]+'</span>'+cell('c',run_c)+cell('e',run_e)+'</div>'
+paired=''.join(task_pair(i) for i in range(5))
+g2,g3,g4=m['p22']['gains']
+def rate(x,n):return f'{x}/{n}'
+def detail(label,vals,n=None):
+    return [label,*[rate(x,n) if n else f'{x:,}' for x in vals]]
+p22_stats=table(['训练与评测','P22c','P22e'],[
+    *[detail(k,[r[t] for r in (run_c,run_e)]) for k,t in zip(
+        ['训练题数','其中代码题','有效更新步','代码曝光次数'],['samples','code_samples','steps','code_exposures'])],
+    ['各轮通过题数',*[' · '.join(map(str,r['rotations'])) for r in (run_c,run_e)]],
+    *[detail(k,[r['code'][i] for r in (run_c,run_e)],12 if i<2 else 48) for i,k in enumerate(
+        ['至少通过一次','四次全部通过','数字及顺序正确','语法可解析','可解析为一次函数','STOP'])],
+    detail('语义正确且有 STOP',[r['passed'][0] for r in (run_c,run_e)],48)])
+prefix=table(['采样范围','可比页','原题','换题'],
+             [[k,n,f'{a:.3f}',f'{b:.3f}'] for k,(n,a,b) in zip(['全部四轮','前两轮','后两轮','去掉首轮'],m['maze_prefix'])])
+a=m['stage_a']
+stage_rows=[[key,*vals] for key,vals in zip(task_names,a['tasks'])]
+stage=table(['任务','题面','答案种类','逻辑曝光'],stage_rows)
+coverage=table(['训练池 · 步数','路径种类','参考路径','任意最短路','固定高频路径'],
+    [[f'{n:,} · {steps:,}',count,*[rate(v,12) for v in (exact,any_ok,mode)]] for n,steps,count,exact,any_ok,mode in m['maze_coverage']])
+trials,recovered=m['dispatch_simulations']
 page=f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UnityPixel 研究进度 · H3</title><style>
 *{{box-sizing:border-box}}body{{margin:0;background:#f5f8fc;color:#10213b;font:16px/1.7 system-ui,"Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}}
 main,nav{{margin:auto;width:min(1140px,92%)}}nav,footer,.row{{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}}nav{{padding:17px 0;border-bottom:1px solid #d5dfec}}a{{color:#164bc9;text-decoration:none;font-weight:650}}a:hover{{text-decoration:underline}}
 h1{{font-size:clamp(28px,4vw,48px);letter-spacing:-.04em;line-height:1.22;margin:14px 0}}h2{{font-size:24px;letter-spacing:-.025em;margin:0 0 12px}}h3{{margin:22px 0 8px}}header{{padding:38px 0 25px}}p{{color:#4b617c;margin:10px 0}}header p{{max-width:820px}}small,.tag{{font-size:13px;color:#14695e;font-weight:700;letter-spacing:.05em}}.tag{{color:#174bd6}}.grid{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}}article,section{{background:white;border:1px solid #d8e2ee;padding:clamp(15px,2.3vw,27px);border-radius:16px;min-width:0}}section{{margin-top:18px}}.scroll{{overflow:auto}}table{{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}}td,th{{padding:10px 8px;text-align:right;border-bottom:1px solid #e4eaf2}}th{{background:#f3f6fb;color:#526581;font-weight:600}}td:first-child,th:first-child{{text-align:left}}svg{{width:100%;display:block}}svg text{{fill:#475d78;font:13px monospace}}footer{{padding:28px 0 50px}}.note{{border-left:3px solid #067766;padding-left:14px}}@media(max-width:800px){{.grid{{grid-template-columns:1fr}}nav{{font-size:14px}}}}@media print{{article,section{{break-inside:avoid}}}}
 .distance{{min-width:0;border-top:1px solid #dce5ef;padding-top:12px}}.distance h3{{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;margin:0 0 10px}}.distance h3 span{{font-size:14px;color:#4b617c;font-weight:500}}.meter{{display:grid;grid-template-columns:6em 1fr 3.4em;gap:8px;font-size:14px;align-items:center;margin:6px 0}}.meter>div{{height:10px;background:#edf1f6;border-radius:2px}}.meter i{{display:block;height:100%;border-radius:2px;background:#174bd6}}.meter:nth-child(3) i{{background:#6980a0}}.meter:nth-child(4) i{{background:#067766}}.meter b{{text-align:right}}details summary{{cursor:pointer;color:#164bc9;font-weight:600}}.context{{padding:12px 0 0;margin-top:12px;border-top:1px solid #dce5ef}}[id]{{scroll-margin-top:16px}}
-</style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
-<header><span class="tag">研究进度　/　{stamp} 北京时间</span><h1>换题和换噪声，哪一种更影响答案？</h1>
-<p>在历史迷宫实验中，P21b 读到不同网格、使用相同噪声种子时，{maze_same} 次比较写出了相同路径。把同一批输出交叉配对，种子不同的比较中有 {maze_cross} 次相同。复制任务呈现另一种模式。</p>
-<a href="#p25">查看 P25 进度 ↓</a>　<a href="#scale">查看扩量与预算 ↓</a></header>
-<section id="seed"><small>历史 H3 · 多任务开发集 · 已复核 {m['regraded_pages']:,} 张原图</small><h2>正文像素相差多少？</h2>
+.compare{{display:grid;grid-template-columns:3.5rem repeat(2,minmax(0,1fr));gap:16px;align-items:center;padding:10px 0;border-bottom:1px solid #e1e8f1}}
+.compare span{{font-weight:600}}.contrast{{display:grid;grid-template-columns:3.2em 1fr;gap:6px;align-items:center;font-size:14px}}.contrast>div{{height:10px;background:#edf1f6;border-radius:2px}}.contrast i{{display:block;height:100%;background:currentColor;border-radius:2px}}.c{{color:#47668e}}.e{{color:#067766}}.key{{font-size:14px;color:#526581}}
+.insight{{padding:16px 20px;background:#f1f6fe;border-radius:12px}}.insight strong{{display:block;color:#174bd6;font-size:26px;line-height:1.4}}.insight p{{margin:5px 0 14px;color:#364e6c}}.insight p:last-child{{margin-bottom:0}}.cols{{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:center;margin:12px 0 18px}}
+@media(max-width:850px){{.cols{{grid-template-columns:1fr;gap:14px}}}}@media(max-width:480px){{.compare{{grid-template-columns:2.4rem repeat(2,minmax(0,1fr));gap:8px}}.contrast{{font-size:13px;gap:3px}}.insight strong{{font-size:22px}}}}
+</style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
+<header><span class="tag">研究进度　/　{stamp} 北京时间</span><h1>代码题答对更多，其他任务也进步了吗？</h1>
+<p>在相同的 12 道代码开发题上，P22e 首次采样答对 {run_e['first'][0]} 道，P22c 答对 {run_c['first'][0]} 道。复制题相差一道，加法、迷宫和场景都没有通过。两次训练同时改变了样本和步数。</p>
+<a href="#p25">查看 P25 进度 ↓</a>　<a href="#stage-a">查看首档数据检查 ↓</a></header>
+<section id="p22"><small>历史 H3 · 五项开发评测 · 已复核 288 张生成图</small><h2>同一批题首次采样的通过数</h2>
+<div class="cols"><div><div class="compare key"><span>任务</span><span class="c">P22c</span><span class="e">P22e</span></div>{paired}</div>
+<div class="insight"><strong>12 道代码题都有改善</strong>
+<p>每题生成四次，P22e 在 {g2} 题上多答对两次，{g3} 题上多答对三次，{g4} 题上多答对四次。</p>
+<strong>只有 {run_e['code'][1]} 题四次全对</strong>
+<p>至少答对一次和每次都答对，衡量的是不同能力。重复采样仍按 12 道题解释。</p></div></div>
+<p class="note">两次评测的题面、编码和噪声相同。训练只共享 {m['p22']['shared']} 种代码函数，代码曝光从 {run_c['code_exposures']:,} 次增至 {run_e['code_exposures']:,} 次。任务配比和恢复经历也不同，无法将差异归因于扩量。</p>
+<details class="context"><summary>展开训练规模、四轮采样和程序判分</summary>{p22_stats}
+<p>代码使用 P17，每题四次。其余任务来自多任务开发集，每题两次。表中 48 页均为代码输出。语法、数字顺序和一次函数解析分别统计，语义判分还要求结束标记。</p></details></section>
+<section id="seed"><small>历史 H3 · 多任务开发集 · 已复核 {m['regraded_pages']:,} 张原图</small><h2>换题和换噪声，哪一种更影响答案？</h2>
+<p>P21b 在不同迷宫使用相同种子时，{maze_same} 次比较写出了相同路径。把同一批输出交叉配对，种子不同的比较中有 {maze_cross} 次相同。</p>
 <p>横条越短，两张生成页的字形和位置越接近。0 表示前景完全相同，1 表示完全不重叠。每项任务 12 道题，各生成 4 次。通过页数按任务判分器统计。</p>
 <div class="grid">{seed_comparison()}</div>
 <p class="note">迷宫输出随噪声变化较大，同噪声下换题却很相似，48 页都没走出最短路。复制模型 P20d 则在换题时改变输出，同题换种子仍较稳定。</p>
 <details class="context"><summary>查看配对方法和局限</summary><p>每个任务选出共享至少两个种子的 21 对题。先在每对内比较同种子、交叉种子和同题不同种子，再对题对等权平均。正文灰度低于 144 的像素算作前景，距离为两页只出现一次的前景像素数除以前景并集像素数，排除 STOP。</p>
 <p>开头的路径重复次数直接比较 OCR 字符串。题对共用输出，比较次数不代表独立题数。不同任务的文字长度和布局差异较大，请在各自模型内比较。P21a 最后一次保存事件缺失，评分文件和独立断点清单的摘要相符。</p></details></section>
+<section id="maze"><small>历史 H3 · 同噪声换题 · P20d</small><h2>生成的路线更适合原迷宫吗？</h2><div class="cols"><div>{prefix}</div>
+<div><p>从第一步起，计算输出还能接成某条最短路的连续步数，再对可比页面取平均。只在噪声摘要相同的题目间交换。</p>
+<p>原题的微小优势在去掉首轮后消失。八个模型共 336 张迷宫生成页，没有一张走出最短路。</p></div></div>
+<details class="context"><summary>为什么按轮次拆开？</summary><p>历史种子由题号和轮次共同决定。这里只要同一噪声有另一道题就可比较，和上方像素对照选用的题对不同。拆分轮次属于事后检查。作为对照，P20d 后两轮的 22 张可比复制页在原题上全部通过，换题后均失败。</p></details></section>
 <section id="p25"><div class="row"><h2>P25 · 指令反转配对</h2><small>绑定扩展 · {status[state['binding']]}</small></div>{armtable}
 <p>两组各 192 题，独立初始化，使用相同的初始参数。离线回放确认每题 5 次，逐步目标页一致。开发集共 128 题、64 对，主指标按 6 个数字块等权统计整组正确率。</p>
 <p>在 P24 主集加减指令对中，共用噪声时有 {reuse_same} 对合法候选复用同一表达式。交叉换种子后仍有 {reuse_cross} 对复用。分母只含双页合法的候选对，分别来自 144 和 432 次配对。</p>
@@ -93,15 +140,21 @@ h1{{font-size:clamp(28px,4vw,48px);letter-spacing:-.04em;line-height:1.22;margin
 <p>各点的训练步数、位数分层不同。此图描述历史观测，无法据此拟合受控的规模定律。</p><details><summary>展开样本量和步数</summary>{p17}</details></article></div>
 <section><small>历史 H3 · P21b 断点复核</small><h2>恢复后题序一致，更新也相同吗？</h2>
 <p>从第 240 步继续的两段记录中，{steps} 步输入顺序和学习率全部匹配。主进程局部损失有 {loss_match} 步完全一致，梯度范数有 {grad_match} 步完全一致，首次差异出现在第 {first_change} 步。现有记录不足以定位原因。</p>
-<p>已用 CPU 小模型验证跨预热边界的恢复和异常检测。真实四卡短训尚未提交。</p></section>
+<p>已用 CPU 小模型验证跨预热边界的恢复和异常检测。真实四卡短训尚未提交。离线演练覆盖 {trials} 个提交场景，重复调用均未触发第二次模拟提交。其中 {recovered} 次在丢失最终回复后，通过核对远端回执副本恢复了模拟作业号。</p></section>
+<section id="stage-a"><small>Stage A · 本地数据检查 · 待训练</small><h2>首档 256 题，实际会读到哪些样本？</h2>
+<div class="cols"><div>{stage}</div><div><p>训练视频 {a['frames']:,} 帧，另有 {a['dev']} 段仅含题面的开发视频，共 {a['dev_frames']:,} 帧。已核对媒体解码，尚未运行模型预编码。</p>
+<p>用合成张量回放四个读取器，共读取 {a['reads']:,} 次。扣除序列并行副本后有 {a['logical']:,} 次逻辑曝光。各有一半题目出现 7 次和 8 次，在第 {'、'.join(map(str,a['restarts']))} 步重启后题序一致。</p></div></div></section>
 <div class="grid" id="scale"><article><small>CPU 采样回放 · 全局批量 2</small><h2>不同规模的样本覆盖</h2>{scale}<p>“新见”按本档读到、上一档没有读到的题目计。直接使用嵌套前缀时，4,096 到 99,992 四档的前 960 步题序完全相同。表中按任务内重排后的顺序统计。训练池来自本地交接重建，待与发布版本比对。4,096 题按任务堆叠时有三类零曝光，交错后五类均被读到。</p></article>
 <article><small>按历史四卡吞吐估算</small><h2>固定步数与等平均曝光</h2>{budget}<p>仅估算预编码和训练开销。每题平均 7.5 次时，4,096 题需 15,360 步。先验证 256 和 1,024 两档，按独立开发收益和真实卡时决定下一档。</p></article></div>
 <section><small>离线回放 · 960 步 · 种子 42</small><h2>读到的题面与答案页有多少种？</h2>{views}
 <p>题面和答案页分别按内容去重。4,096 题的完整训练池有 3,405 种答案页，固定预算下只读到 1,726 种。数学题可能有相同的答案，不同迷宫也可能有相同的参考路径。</p>
 <p>右侧两列表示每个读取器接收四个编码器样本的占比与 25% 相差最多几个百分点。分开编码顺序和训练顺序后，两个读取器都能接收四个来源，五个种子的逐步训练题序保持不变。数据来自采样器回放，尚无上机吞吐或精度结论。</p></section>
+<section id="coverage"><small>离线训练清单 · 固定 12 道迷宫开发题</small><h2>有几道新迷宫能沿用训练中的路线？</h2>
+<p>在 256 题这一档，只有一道迷宫的参考路径在训练中出现过。如果允许任何合法最短路，已有路径可以覆盖八道。每次都选训练中最常见的路径，只能答对一道。</p>
+{coverage}<p class="note">按实际读到的训练答案去重。每道开发题都检查是否至少存在一条可用路径。表中记录答案覆盖，不代表模型能选出正确路线。各档训练中均未发现与这 12 道迷宫相同或对称等价的网格。</p></section>
 <section><small>预算情景 · 四卡 · GPU 小时</small><h2>三次训练与评估预计需要多少算力？</h2>{summary}
 <p>按三次独立训练计算，全部重新编码约需 <b>{m['scenario_totals'][0]:.2f}</b> GPU 小时。若先复用 256 条训练编码、再复用同档完整缓存，预计约需 <b>{m['scenario_totals'][1]:.2f}</b> GPU 小时。缓存尚未通过上机复核。</p>
 <p>此表在训练和编码基础上，另计每 240 步保存、启动和 96 页评估等历史开销。未计抢占、排队和恢复。断点容量按全部保留估算。</p></section>
-<section><h2>实验时间线</h2><p>12 月 23 日　P23 同模板留出评估完成。<br>12 月 26 日　P24 主集完成，绑定扩展终态待查。<br>12 月 27 日　复算原图，核对历史步序，验证 P25 打包及读取器恢复，核对三档答案覆盖与编码分配。<br>12 月 27 日　重新解码多任务开发原图，比较换题与换噪声的影响，复核断点重跑差异。</p></section>
+<section><h2>实验时间线</h2><p>12 月 23 日　P23 同模板留出评估完成。<br>12 月 26 日　P24 主集完成，绑定扩展终态待查。<br>12 月 27 日　复算原图，核对历史步序，验证 P25 打包及读取器恢复，核对三档答案覆盖与编码分配。<br>12 月 27 日　重新解码多任务开发原图，比较换题与换噪声的影响，复核断点重跑差异。<br>12 月 27 日　复核 P22 两组模型、等噪声迷宫对照和首档 256 题的逐任务曝光。</p></section>
 <footer><a href="./#start">复核与接手</a><a href="metrics.json">查看汇总数据</a><a href="./#team">团队分工</a></footer></main></body></html>"""
 (root/'research.html').write_bytes(page.encode())
