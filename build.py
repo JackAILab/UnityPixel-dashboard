@@ -92,6 +92,34 @@ stage=table(['任务','题面','答案种类','逻辑曝光'],stage_rows)
 coverage=table(['训练池 · 步数','路径种类','参考路径','任意最短路','固定高频路径'],
     [[f'{n:,} · {steps:,}',count,*[rate(v,12) for v in (exact,any_ok,mode)]] for n,steps,count,exact,any_ok,mode in m['maze_coverage']])
 trials,recovered=m['dispatch_simulations']
+# One mark per pair, grouped by outcome. The marks do not identify particular questions.
+categories=['同式复用','两题都对','两题答反','缺合法候选']
+classes=['same','correct','flipped','missing']
+totals=list(map(sum,zip(*m['paired_signs'],strict=True)))
+repeated,right,wrong,invalid=totals
+valid=sum(totals[:3])
+def sign_block(name,values):
+    assert sum(values)==48
+    marks=''.join(f'<i class="{css}" title="{label}"></i>'*n for label,css,n in zip(categories,classes,values,strict=True))
+    desc='，'.join(f'{k} {n} 对' for k,n in zip(categories,values,strict=True))
+    return (f'<div class="pairmap"><h3>{name}<span>{values[0]} / 48 同式复用</span></h3>'
+            f'<div class="cells" role="img" aria-label="{name}，{desc}">{marks}</div></div>')
+maps=''.join(sign_block(name,v) for name,v in zip(('P19d2','P19e','P22e'),m['paired_signs'],strict=True))
+legend=''.join(f'<span><i class="{css}"></i>{label} <b>{n}</b></span>' for label,css,n in zip(categories,classes,totals,strict=True))
+pairs_table=table(['训练组','数字组','反转对','两题共用','共用一道','均不共用'],
+    [[name,g,x+y+z,x,y,z] for name,(g,x,y,z) in zip(('Aligned','Mixed'),m['training_pairs'],strict=True)])
+mask_names=['无遮挡','定义行变量名','指令行变量名','两行变量名','两个正负号','两个动词','以上全部']
+mask_rows=table(['遮挡位置','Aligned','Mixed','开发集'],[
+    [key,rate(a1,192),rate(b1,192),rate(dev,128)] for key,(a1,b1,dev) in zip(mask_names,m['mask_lookup'],strict=True)])
+lat=m['latency']
+wait_labels=['初始首步','恢复首步','保存后首步','普通步 · 有新题','普通步 · 均读过']
+wait_table=table(['阶段','步数','读取 ms','含同步等待 ms','步时 s','长等待步数'],
+    [[label,f'{n:,}',f'{r:,.2f}',f'{w:,.2f}',f'{s:.3f}',k] for label,(n,r,w,s,k) in zip(wait_labels,lat['phases'],strict=True)])
+max_bar=max(lat['medians'])
+reads=''.join(f'<div class="readbar"><span>{key}</span><div aria-hidden="true"><i style="width:{100*x/max_bar:.2f}%"></i></div><b>{x:.2f} ms</b></div>'
+              for key,x in zip(('首次读取','第二次','第三次'),lat['medians'],strict=True))
+spikes=sum(x[-1] for x in lat['phases'])
+
 page=f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UnityPixel 研究进度 · H3</title><style>
 *{{box-sizing:border-box}}body{{margin:0;background:#f5f8fc;color:#10213b;font:16px/1.7 system-ui,"Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}}
@@ -102,11 +130,35 @@ h1{{font-size:clamp(28px,4vw,48px);letter-spacing:-.04em;line-height:1.22;margin
 .compare span{{font-weight:600}}.contrast{{display:grid;grid-template-columns:3.2em 1fr;gap:6px;align-items:center;font-size:14px}}.contrast>div{{height:10px;background:#edf1f6;border-radius:2px}}.contrast i{{display:block;height:100%;background:currentColor;border-radius:2px}}.c{{color:#47668e}}.e{{color:#067766}}.key{{font-size:14px;color:#526581}}
 .insight{{padding:16px 20px;background:#f1f6fe;border-radius:12px}}.insight strong{{display:block;color:#174bd6;font-size:26px;line-height:1.4}}.insight p{{margin:5px 0 14px;color:#364e6c}}.insight p:last-child{{margin-bottom:0}}.cols{{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:center;margin:12px 0 18px}}
 @media(max-width:850px){{.cols{{grid-template-columns:1fr;gap:14px}}}}@media(max-width:480px){{.compare{{grid-template-columns:2.4rem repeat(2,minmax(0,1fr));gap:8px}}.contrast{{font-size:13px;gap:3px}}.insight strong{{font-size:22px}}}}
-</style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
-<header><span class="tag">研究进度　/　{stamp} 北京时间</span><h1>代码题答对更多，其他任务也进步了吗？</h1>
-<p>在相同的 12 道代码开发题上，P22e 首次采样答对 {run_e['first'][0]} 道，P22c 答对 {run_c['first'][0]} 道。复制题相差一道，加法、迷宫和场景都没有通过。两次训练同时改变了样本和步数。</p>
-<a href="#p25">查看 P25 进度 ↓</a>　<a href="#stage-a">查看首档数据检查 ↓</a></header>
-<section id="p22"><small>历史 H3 · 五项开发评测 · 已复核 288 张生成图</small><h2>同一批题首次采样的通过数</h2>
+.pairgrid{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,4vw,60px);margin:20px 0}}
+.pairmap h3{{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:0 0 11px;font-size:18px}}
+.pairmap h3 span{{font-weight:500;font-size:14px;color:#435875}}.cells{{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}}
+.cells i,.legend i{{display:block;aspect-ratio:1;border-radius:3px}}.same{{background:#49659a}}.correct{{background:#00836e;box-shadow:inset 0 0 0 2px #005c4c;border-radius:50%!important}}.flipped{{background:#d86b26;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}}
+.missing{{background:repeating-linear-gradient(135deg,#dbe2ec,#dbe2ec 3px,#f6f8fb 3px,#f6f8fb 6px);border:1px solid #b5c1d4}}
+.legend,.legend span{{display:flex;align-items:center;flex-wrap:wrap;gap:10px}}.legend{{gap:10px 22px;font-size:14px;color:#435875}}.legend i{{width:14px}}.legend b{{color:#10213b}}.readbar{{display:grid;grid-template-columns:5em minmax(0,1fr) 5.2em;gap:8px;align-items:center;margin:14px 0;font-size:14px}}
+.readbar div{{background:#edf1f6;border-radius:2px}}.readbar i{{display:block;background:#067766;height:13px;border-radius:2px}}.readbar:first-child i{{background:#49659a}}.readbar b{{text-align:right}}
+@media(max-width:800px){{.pairgrid{{grid-template-columns:1fr;gap:18px}}.cells{{grid-template-columns:repeat(24,minmax(0,1fr));gap:3px}}.cells i{{border-radius:2px}}.pairmap h3{{margin-bottom:6px}}.legend{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-size:13px}}.legend span{{gap:6px}}}}
+@media(max-width:500px){{.cells{{grid-template-columns:repeat(12,minmax(0,1fr))}}}}
+</style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#sign">换号结果</a><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#latency">读取耗时</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
+<header><span class="tag">研究进度　/　{stamp} 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
+<p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 {sum(totals)} 对题中，只有 {right} 对两题都正确。{valid} 对题的两页都能读出合法候选程序，其中 {repeated} 对仍在计算同一个函数。</p>
+<a href="#p25">P25 双臂进度 ↓</a>　<a href="#inputs">两组题面有何不同 ↓</a>　<a href="#latency">训练时间花在哪里 ↓</a></header>
+<section id="sign"><small>历史 H3 · P24 主集 · 12 组数字 × 4 次采样 × 3 个模型</small><h2>每一格是一对加减题</h2>
+<div class="legend">{legend}</div><div class="pairgrid">{maps}</div>
+<p>每个模型有 48 对，按结果归类排列。同式复用按函数系数相同统计。合法候选要求能读出一次函数、乘数与常数绝对值正确，并含结束标记。缺合法候选表示至少一页未满足这些条件。只看首次采样，{sum(m['first_signs'][:3])} 对双页合法的候选中有 {m['first_signs'][0]} 对复用了同一函数。</p>
+<p class="note">这批输出只涉及 12 组数字，重复采样不增加独立题数。为区分格式失败与指令失效，后续分别跟踪合法候选率、同式复用率和两题同时答对的比例。</p></section>
+<section id="p25"><div class="row"><h2>P25 · 指令反转配对</h2><small>绑定扩展 · {status[state['binding']]}</small></div>{armtable}
+<p>两组各 192 题，独立初始化，使用相同的初始参数。离线回放确认每题 5 次，逐步目标页一致。开发集共 128 题、64 对，主指标按 6 个数字块等权统计整组正确率。</p>
+<p>在 P24 主集加减指令对中，共用噪声时有 {reuse_same} 对合法候选复用同一表达式。交叉换种子后仍有 {reuse_cross} 对复用。分母只含双页合法的候选对，分别来自 144 和 432 次配对。</p>
+<p class="note">绑定扩展最后可核记录为 104 / 1,440 份元数据，尚无可报告的 P25 模型分数。下一步先核实归档、候选程序覆盖率和换符号表现，再决定训练次序。</p></section>
+<section id="inputs"><small>P25 · 训练清单与像素检查 · 未使用模型输出</small>
+<h2>两组共用的反转题只有 {m['training_pairs'][0][1]} 对</h2>
+<p>两组的训练目标页逐一相同，但题面不同。反转对指数字和其他条件相同、只改动指令动词就需要换号的两道题。“两题共用”表示这一对题的两张输入都出现在另一臂。数字组只计包含反转对的组。</p>
+{pairs_table}
+<p class="note">先看两臂共用的题，再分别报告各自独有的题。直接比较全部反转对的平均表现，还会混入数字组和题目构成的差异。开发评测仍使用同一套 64 对题。</p>
+<details class="context"><summary>遮住变量名后，还能靠题面查表答对多少题？</summary>
+<p>按剩余像素完全相同的题面分组，每组只给一个答案，选组内出现最多的参考答案。遮掉两行变量名后，Aligned 仍可全部查对，Mixed 和开发集最多查对一半。这个上限允许记住本批次的全部标签，不能衡量新题泛化。</p>{mask_rows}</details></section>
+<section id="p22"><small>历史 H3 · 五项开发评测 · 已复核 288 张生成图</small><h2>代码题答对更多，其他任务也进步了吗？</h2><p>在相同的 12 道代码开发题上，P22e 首次采样答对 {run_e['first'][0]} 道，P22c 答对 {run_c['first'][0]} 道。复制题相差一道，加法、迷宫和场景都没有通过。</p>
 <div class="cols"><div><div class="compare key"><span>任务</span><span class="c">P22c</span><span class="e">P22e</span></div>{paired}</div>
 <div class="insight"><strong>12 道代码题都有改善</strong>
 <p>每题生成四次，P22e 在 {g2} 题上多答对两次，{g3} 题上多答对三次，{g4} 题上多答对四次。</p>
@@ -126,35 +178,39 @@ h1{{font-size:clamp(28px,4vw,48px);letter-spacing:-.04em;line-height:1.22;margin
 <div><p>从第一步起，计算输出还能接成某条最短路的连续步数，再对可比页面取平均。只在噪声摘要相同的题目间交换。</p>
 <p>原题的微小优势在去掉首轮后消失。八个模型共 336 张迷宫生成页，没有一张走出最短路。</p></div></div>
 <details class="context"><summary>为什么按轮次拆开？</summary><p>历史种子由题号和轮次共同决定。这里只要同一噪声有另一道题就可比较，和上方像素对照选用的题对不同。拆分轮次属于事后检查。作为对照，P20d 后两轮的 22 张可比复制页在原题上全部通过，换题后均失败。</p></details></section>
-<section id="p25"><div class="row"><h2>P25 · 指令反转配对</h2><small>绑定扩展 · {status[state['binding']]}</small></div>{armtable}
-<p>两组各 192 题，独立初始化，使用相同的初始参数。离线回放确认每题 5 次，逐步目标页一致。开发集共 128 题、64 对，主指标按 6 个数字块等权统计整组正确率。</p>
-<p>在 P24 主集加减指令对中，共用噪声时有 {reuse_same} 对合法候选复用同一表达式。交叉换种子后仍有 {reuse_cross} 对复用。分母只含双页合法的候选对，分别来自 144 和 432 次配对。</p>
-<p class="note">绑定扩展最后可核记录为 104 / 1,440 份元数据，尚无可报告的 P25 模型分数。下一步先核实归档、候选程序覆盖率和换符号表现，再决定训练次序。</p></section>
-<div class="grid"><article><small>冻结模型 · 开发集</small><h2>同模板与新指令</h2>{scores}<p>P23 按 24 题首采计。P24 三列按 12 组数字的四采生成页计，组内共享噪声。1,152 页原图已经重新判分。</p><a href="./#case">比较原题、目标与真实预测 →</a></article>
-<article><small>历史训练 · P20d</small><h2>五任务首采通过数</h2>{multi}<p>256 题训练 960 步。代码使用 P17，其余使用多任务开发集。各任务 12 题，按语义或任务验证器计分。</p><h3>历史累计 ≥ {m['all_historical_gpu_hours']:.2f} GPU 小时</h3><p>截至 12 月 26 日 08:16 的历史快照，按作业去重共 {m['historical_jobs']} 次分配。已含第三轮至少 {m['history_gpu_hours']:.2f} GPU 小时。抢占和失败按占用时间计，未知终态只计已观察部分。</p></article></div>
+<div class="grid"><article id="scores"><small>冻结模型 · 开发集</small><h2>同模板与新指令</h2>{scores}<p>P23 按 24 题首采计。P24 三列按 12 组数字的四采生成页计，组内共享噪声。1,152 页原图已经重新判分。</p><a href="./#case">比较原题、目标与真实预测 →</a></article>
+<article id="multi"><small>历史训练 · P20d</small><h2>五任务首采通过数</h2>{multi}<p>256 题训练 960 步。代码使用 P17，其余使用多任务开发集。各任务 12 题，按语义或任务验证器计分。</p><h3>历史累计 ≥ {m['all_historical_gpu_hours']:.2f} GPU 小时</h3><p>截至 12 月 26 日 08:16 的历史快照，按作业去重共 {m['historical_jobs']} 次分配。已含第三轮至少 {m['history_gpu_hours']:.2f} GPU 小时。抢占和失败按占用时间计，未知终态只计已观察部分。</p></article></div>
 <div class="grid" id="history"><article><small>历史训练 · P19e</small><h2>训练损失随更新步数变化</h2>
 {curve([((i+1)*30,v) for i,v in enumerate(m['p19e_loss'])],0.2,'','P19e 每 30 步局部流匹配损失均值','#174bd6')}
 <p>每 30 步的主进程局部流匹配损失均值。四卡历史步时中位数 {m['p19e_seconds']:.3f} 秒。缺少全秩损失，不能解释为全局均值。</p></article>
-<article><small>历史训练 · P19 系列</small><h2>训练题数与 P17 首采正确率</h2>
+<article id="scale-curve"><small>历史训练 · P19 系列</small><h2>训练题数与 P17 首采正确率</h2>
 {curve([(n,a/b*100) for n,s,a,b in m['p17_scale']],100,'%','训练题数与开发集首采正确率','#067766')}
 <p>各点的训练步数、位数分层不同。此图描述历史观测，无法据此拟合受控的规模定律。</p><details><summary>展开样本量和步数</summary>{p17}</details></article></div>
+<section id="latency"><small>历史 H3 · {lat['models']} 次实验 · 四卡训练事件</small>
+<h2>同一道题，第一次读要多等多久？</h2><div class="cols"><div>{reads}</div>
+<div class="insight"><strong>{lat['slower']:,} / {lat['matched']:,} 组首次更慢</strong>
+<p>每组匹配同一次资源分配、同一数据并行通道内同一道题的前三次读取。首次减第二次的配对差中位数为 {lat['delta']:.2f} 毫秒。图中三次读取分别取中位数。</p></div></div>
+<p>在 {lat['updates']:,} 次更新中，{spikes} 步的等待占比超过 10%。其中 {lat['phases'][0][-1]} 步是训练的第一步，{lat['phases'][3][-1]} 步在普通训练中读到新题，另有 {lat['phases'][2][-1]} 步紧随断点保存。等待含进程同步，无法全部归于磁盘读取。</p>
+<details class="context"><summary>查看训练阶段、步时与等待口径</summary>{wait_table}
+<p>按启动、恢复、保存后首步优先分类，其余步按本次分配内是否首次读到题目区分。读取与含同步等待分别取四个秩的最大值，再按阶段取中位数。步时取主进程的中位数。长等待表示至少一个秩的等待时间超过自身步时的 10%。</p>
+<p>同题图排除三次中任一次属于启动、恢复或保存后首步的组合，每次取两个序列并行伙伴中较慢的一方。记录含 {lat['updates']-lat['logical']} 次未计入最终进度的更新。没有直接的缓存命中记录。</p></details></section>
 <section><small>历史 H3 · P21b 断点复核</small><h2>恢复后题序一致，更新也相同吗？</h2>
 <p>从第 240 步继续的两段记录中，{steps} 步输入顺序和学习率全部匹配。主进程局部损失有 {loss_match} 步完全一致，梯度范数有 {grad_match} 步完全一致，首次差异出现在第 {first_change} 步。现有记录不足以定位原因。</p>
 <p>已用 CPU 小模型验证跨预热边界的恢复和异常检测。真实四卡短训尚未提交。离线演练覆盖 {trials} 个提交场景，重复调用均未触发第二次模拟提交。其中 {recovered} 次在丢失最终回复后，通过核对远端回执副本恢复了模拟作业号。</p></section>
 <section id="stage-a"><small>Stage A · 本地数据检查 · 待训练</small><h2>首档 256 题，实际会读到哪些样本？</h2>
 <div class="cols"><div>{stage}</div><div><p>训练视频 {a['frames']:,} 帧，另有 {a['dev']} 段仅含题面的开发视频，共 {a['dev_frames']:,} 帧。已核对媒体解码，尚未运行模型预编码。</p>
 <p>用合成张量回放四个读取器，共读取 {a['reads']:,} 次。扣除序列并行副本后有 {a['logical']:,} 次逻辑曝光。各有一半题目出现 7 次和 8 次，在第 {'、'.join(map(str,a['restarts']))} 步重启后题序一致。</p></div></div></section>
-<div class="grid" id="scale"><article><small>CPU 采样回放 · 全局批量 2</small><h2>不同规模的样本覆盖</h2>{scale}<p>“新见”按本档读到、上一档没有读到的题目计。直接使用嵌套前缀时，4,096 到 99,992 四档的前 960 步题序完全相同。表中按任务内重排后的顺序统计。训练池来自本地交接重建，待与发布版本比对。4,096 题按任务堆叠时有三类零曝光，交错后五类均被读到。</p></article>
-<article><small>按历史四卡吞吐估算</small><h2>固定步数与等平均曝光</h2>{budget}<p>仅估算预编码和训练开销。每题平均 7.5 次时，4,096 题需 15,360 步。先验证 256 和 1,024 两档，按独立开发收益和真实卡时决定下一档。</p></article></div>
-<section><small>离线回放 · 960 步 · 种子 42</small><h2>读到的题面与答案页有多少种？</h2>{views}
+<div class="grid" id="scale"><article id="coverage-steps"><small>CPU 采样回放 · 全局批量 2</small><h2>不同规模的样本覆盖</h2>{scale}<p>“新见”按本档读到、上一档没有读到的题目计。直接使用嵌套前缀时，4,096 到 99,992 四档的前 960 步题序完全相同。表中按任务内重排后的顺序统计。训练池来自本地交接重建，待与发布版本比对。4,096 题按任务堆叠时有三类零曝光，交错后五类均被读到。</p></article>
+<article id="compute"><small>按历史四卡吞吐估算</small><h2>固定步数与等平均曝光</h2>{budget}<p>仅估算预编码和训练开销。每题平均 7.5 次时，4,096 题需 15,360 步。先验证 256 和 1,024 两档，按独立开发收益和真实卡时决定下一档。</p></article></div>
+<section id="views"><small>离线回放 · 960 步 · 种子 42</small><h2>读到的题面与答案页有多少种？</h2>{views}
 <p>题面和答案页分别按内容去重。4,096 题的完整训练池有 3,405 种答案页，固定预算下只读到 1,726 种。数学题可能有相同的答案，不同迷宫也可能有相同的参考路径。</p>
 <p>右侧两列表示每个读取器接收四个编码器样本的占比与 25% 相差最多几个百分点。分开编码顺序和训练顺序后，两个读取器都能接收四个来源，五个种子的逐步训练题序保持不变。数据来自采样器回放，尚无上机吞吐或精度结论。</p></section>
 <section id="coverage"><small>离线训练清单 · 固定 12 道迷宫开发题</small><h2>有几道新迷宫能沿用训练中的路线？</h2>
 <p>在 256 题这一档，只有一道迷宫的参考路径在训练中出现过。如果允许任何合法最短路，已有路径可以覆盖八道。每次都选训练中最常见的路径，只能答对一道。</p>
 {coverage}<p class="note">按实际读到的训练答案去重。每道开发题都检查是否至少存在一条可用路径。表中记录答案覆盖，不代表模型能选出正确路线。各档训练中均未发现与这 12 道迷宫相同或对称等价的网格。</p></section>
-<section><small>预算情景 · 四卡 · GPU 小时</small><h2>三次训练与评估预计需要多少算力？</h2>{summary}
+<section id="forecast"><small>预算情景 · 四卡 · GPU 小时</small><h2>三次训练与评估预计需要多少算力？</h2>{summary}
 <p>按三次独立训练计算，全部重新编码约需 <b>{m['scenario_totals'][0]:.2f}</b> GPU 小时。若先复用 256 条训练编码、再复用同档完整缓存，预计约需 <b>{m['scenario_totals'][1]:.2f}</b> GPU 小时。缓存尚未通过上机复核。</p>
 <p>此表在训练和编码基础上，另计每 240 步保存、启动和 96 页评估等历史开销。未计抢占、排队和恢复。断点容量按全部保留估算。</p></section>
-<section><h2>实验时间线</h2><p>12 月 23 日　P23 同模板留出评估完成。<br>12 月 26 日　P24 主集完成，绑定扩展终态待查。<br>12 月 27 日　复算原图，核对历史步序，验证 P25 打包及读取器恢复，核对三档答案覆盖与编码分配。<br>12 月 27 日　重新解码多任务开发原图，比较换题与换噪声的影响，复核断点重跑差异。<br>12 月 27 日　复核 P22 两组模型、等噪声迷宫对照和首档 256 题的逐任务曝光。</p></section>
+<section><h2>实验时间线</h2><p>12 月 23 日　P23 同模板留出评估完成。<br>12 月 26 日　P24 主集完成，绑定扩展终态待查。<br>12 月 27 日　复算原图，核对历史步序，验证 P25 打包及读取器恢复，核对三档答案覆盖与编码分配。<br>12 月 27 日　重新解码多任务开发原图，比较换题与换噪声的影响，复核断点重跑差异。<br>12 月 27 日　复核 P22 两组模型、等噪声迷宫对照和首档 256 题的逐任务曝光。<br>12 月 27 日　拆解 P24 换号表现、P25 反转题构成与历史同题读取耗时。</p></section>
 <footer><a href="./#start">复核与接手</a><a href="metrics.json">查看汇总数据</a><a href="./#team">团队分工</a></footer></main></body></html>"""
 (root/'research.html').write_bytes(page.encode())
