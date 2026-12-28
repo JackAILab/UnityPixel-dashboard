@@ -311,6 +311,33 @@ def recent_sections(data):
 
 history_moves,reading_cost=recent_sections(m['cycle'])
 
+def pass_trends(rows):
+    def fact(x,y):
+        return f'<b class="trendfact">{x:,}/{y:,}</b>'
+    lines=[]
+    total=opposed=positions=matched=agree=0
+    for name,(width,same,decisions,events) in zip(['P19d2','P19e','P22e'],rows,strict=True):
+        cells=[]
+        positions+=len(events)*width
+        matched+=same
+        agree+=decisions
+        for i,(falls,n) in enumerate(events,1):
+            total+=1
+            different=not falls and n*2>width
+            opposed+=int(different)
+            cls='opposed' if different else 'same'
+            arrow,word=('↓','降低') if falls else ('↑','升高')
+            label=f'第 {i} → {i+1} 遍，平均损失{word}，{n}/{width} 题下降'
+            cells.append(f'<span class="{cls}" title="{label}">{arrow}{n}</span>')
+        lines.append(f'<div class="passline"><b>{name} · {width} 题</b><div>{"".join(cells)}</div></div>')
+    return f"""<section id="pass-trends"><small>历史 H3 · 首路代码题 · 相邻完整遍历</small>
+<h2>平均损失升高，多数题的损失也会升高吗？</h2>
+<p>三个模型中有 {fact(opposed,total)} 组比较出现相反方向。按题号比较同一道题前后两遍的训练目标损失，过半题目下降，均值却上升。</p>
+<p class="note">每格比较相邻两遍，第一格为第 1 遍到第 2 遍。箭头表示均值方向，数字表示损失下降的题数。橙色标出均值与多数题方向相反的情况。</p>
+{"".join(lines)}
+<p>再按两遍中的读取位置配对，只有 {fact(matched,positions)} 个位置恰好是同一道题。对于“损失下降的题目是否过半”，仍有 {fact(agree,total)} 组与按题号配对的判断一致。核实配对时要逐题检查标识。</p>
+<p class="note">只统计第一路的代码题。P19e 末尾 64 步不足一遍，未纳入。相邻比较共享数据，损失变化不代表泛化能力变化。</p></section>"""
+
 def input_windows(series):
     short,passes,halves=series
     bars=''.join(f'<div class="winbar" title="第 {40*i+1}–{40*(i+1)} 步，{n}/80">'
@@ -482,6 +509,12 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 .finding{{color:#173c87}}.reach{{display:grid;grid-template-columns:3.5em minmax(0,1fr) 7em;gap:10px;align-items:center;margin:12px 0;font-size:14px}}.reach b{{text-align:right}}.reach>div{{display:flex;overflow:hidden;height:14px;border-radius:3px}}.reachkey{{display:flex;flex-wrap:wrap;gap:6px 17px;color:#425b78;font-size:14px}}.reachkey span::before{{display:inline-block;content:"";width:11px;height:11px;border-radius:2px;margin-right:5px}}.reach i:first-child,.reachkey span:first-child::before{{background:#2355cb}}.reach i:nth-child(2),.reachkey span:nth-child(2)::before{{background:#08796c}}.reach i:last-child,.reachkey span:last-child::before{{background:#dae3ef}}@media(max-width:480px){{.reach{{font-size:12px;gap:5px}}}}
 .answerkey{{display:flex;flex-wrap:wrap;gap:4px 14px;color:#435c77;font-size:13px;margin:12px 0 17px}}.answerkey span:before{{display:inline-block;content:"";width:10px;height:10px;border-radius:2px;margin-right:5px}}.answerbar{{display:grid;grid-template-columns:5.1em minmax(0,1fr) 3.2em;align-items:center;gap:12px;margin:14px 0;font-size:14px}}.answerbar>div{{display:flex;border-radius:3px;height:15px;overflow:hidden}}.answerbar b{{text-align:right}}.answerbar i:first-child,.answerkey span:first-child:before{{background:#0c7467}}.answerbar i:nth-child(2),.answerkey span:nth-child(2):before{{background:#d89931}}.answerbar i:last-child,.answerkey span:last-child:before{{background:#c8d5e5}}.auditnum{{color:#173c87}}@media(max-width:480px){{.answerbar{{font-size:13px;gap:6px}}}}
 .scoreband{{display:grid;grid-template-columns:3.5em minmax(0,1fr) 6.7em;gap:10px;align-items:center;margin:13px 0;font-size:14px;font-variant-numeric:tabular-nums}}.scoreband>b{{text-align:right}}.scoreband>div{{height:16px;position:relative;border-radius:3px;background:#f0f4f9}}.scoreband i{{position:absolute;top:3px;height:10px;border-radius:3px;background:#295eaf}}.scoreband>div:after{{content:"";position:absolute;left:50%;width:1px;background:#273950;height:100%}}.scoreband:last-child i{{background:#137466}}.planval{{color:inherit}}@media(max-width:440px){{.scoreband{{font-size:12px;gap:5px}}}}
+.passline{{display:grid;grid-template-columns:9em minmax(0,1fr);align-items:center;gap:10px;margin:10px 0;font-size:14px}}
+.passline>div{{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}}
+.passline span{{display:block;padding:8px 0;text-align:center;font-variant-numeric:tabular-nums;font-weight:650;background:#edf2fb;color:#254367;border-radius:5px}}
+.passline .opposed{{background:#ffe5c9;color:#843a07}}.trendfact{{color:#174bd6;font-variant-numeric:tabular-nums}}
+@media(max-width:820px){{.passline{{grid-template-columns:minmax(0,1fr);gap:4px;margin:14px 0}}}}
+@media(max-width:600px){{.passline>div{{grid-template-columns:repeat(6,minmax(0,1fr))}}.passline span{{font-size:12px}}}}
 .winplot{{display:flex;position:relative;gap:1%;height:135px;margin-top:18px;border-bottom:1px solid #98a7bb;background:#f6f9fc;border-radius:8px 8px 0 0}}
 .winplot:after{{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed #22334c;pointer-events:none}}
 .winbar{{flex:1;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;min-width:0;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}}
@@ -490,7 +523,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 </style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#sign">换号结果</a><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#latency">读取耗时</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
 <header><span class="tag">研究进度　/　{stamp} 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 {sum(totals)} 对题中，只有 {right} 对两题都正确。{valid} 对题的两页都能读出合法候选程序，其中 {repeated} 对仍在计算同一个函数。</p>
-<div class="jump"><a href="#input-windows">训练窗口 ↓</a><a href="#movements">损失升降 ↓</a><a href="#file-cost">开档实测 ↓</a><a href="#seed-bounds">代码题分差 ↓</a><a href="#step-coverage">拆分步数 ↓</a><a href="#weighted-inputs">指令线索 ↓</a><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
+<div class="jump"><a href="#pass-trends">逐题损失 ↓</a><a href="#input-windows">训练窗口 ↓</a><a href="#movements">损失升降 ↓</a><a href="#file-cost">开档实测 ↓</a><a href="#seed-bounds">代码题分差 ↓</a><a href="#step-coverage">拆分步数 ↓</a><a href="#weighted-inputs">指令线索 ↓</a><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
 <section id="sign"><small>历史 H3 · P24 主集 · 12 组数字 × 4 次采样 × 3 个模型</small><h2>每一格是一对加减题</h2>
 <div class="legend">{legend}</div><div class="pairgrid">{maps}</div>
 <p>每个模型有 48 对，按结果归类排列。同式复用按函数系数相同统计。合法候选要求能读出一次函数、乘数与常数绝对值正确，并含结束标记。缺合法候选表示至少一页未满足这些条件。只看首次采样，{sum(m['first_signs'][:3])} 对双页合法的候选中有 {m['first_signs'][0]} 对复用了同一函数。</p>
@@ -548,6 +581,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <article id="scale-curve"><small>历史训练 · P19 系列</small><h2>训练题数与 P17 首采正确率</h2>
 {curve([(n,a/b*100) for n,s,a,b in m['p17_scale']],100,'%','训练题数与开发集首采正确率','#067766')}
 <p>各点的训练步数、位数分层不同。此图描述历史观测，无法据此拟合受控的规模定律。</p><details><summary>展开样本量和步数</summary>{p17}</details></article></div>
+{pass_trends(m["cycle"]["passes"])}
 {history_moves}
 {loss_section}
 {cost_html}
@@ -609,6 +643,6 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <details class="context"><summary>如何估算新增评估的时间？</summary>
 <p>历史 H3 每批并行生成两页。只取较慢一路的生成调用，平均每批 {stat(f'{call:.2f}')} 秒。对比同一作业和模型连续 {stat(intervals)} 个批次间隔，实际落盘间隔平均 {stat(f'{wall:.2f}')} 秒。另用 P24 的进度计数核对，合计相当于 {stat(counts)} 个批次，平均 {stat(f'{observed:.2f}')} 秒。</p>
 <p>新预算按落盘间隔估算新增批次，不重复计算原来的 96 页。计时排除了恢复时复制的旧页。无法单独拆分解码、同步和写盘时间。</p></details></section>
-<section><h2>实验时间线</h2><p>12 月 23 日　P23 同模板留出评估完成。<br>12 月 26 日　P24 主集完成，绑定扩展终态待查。<br>12 月 27 日　复算原图，核对历史步序，验证 P25 打包及读取器恢复，核对三档答案覆盖与编码分配。<br>12 月 27 日　重新解码多任务开发原图，比较换题与换噪声的影响，复核断点重跑差异。<br>12 月 27 日　复核 P22 两组模型、等噪声迷宫对照和首档 256 题的逐任务曝光。<br>12 月 27 日　拆解 P24 换号表现、P25 反转题构成与历史同题读取耗时。<br>12 月 27 日　核对代码题中的整数曝光，复算分批编码、评估预算与断点容量。<br>12 月 28 日　核对 P24 数字角色、P20 局部损失和训练路线组合覆盖。<br>12 月 28 日　核对连续训练预算、跨档复用和 P25 训练窗口的题面构成。</p></section>
+<section><h2>实验时间线</h2><p>12 月 23 日　P23 同模板留出评估完成。<br>12 月 26 日　P24 主集完成，绑定扩展终态待查。<br>12 月 27 日　复算原图，核对历史步序，验证 P25 打包及读取器恢复，核对三档答案覆盖与编码分配。<br>12 月 27 日　重新解码多任务开发原图，比较换题与换噪声的影响，复核断点重跑差异。<br>12 月 27 日　复核 P22 两组模型、等噪声迷宫对照和首档 256 题的逐任务曝光。<br>12 月 27 日　拆解 P24 换号表现、P25 反转题构成与历史同题读取耗时。<br>12 月 27 日　核对代码题中的整数曝光，复算分批编码、评估预算与断点容量。<br>12 月 28 日　核对 P24 数字角色、P20 局部损失和训练路线组合覆盖。<br>12 月 28 日　核对连续训练预算、跨档复用和 P25 训练窗口的题面构成。<br>12 月 28 日　按题号和读取位置复算三份历史训练日志的逐题损失。</p></section>
 <footer><a href="./#start">复核与接手</a><a href="metrics.json">查看汇总数据</a><a href="./#team">团队分工</a></footer></main></body></html>"""
 (root/'research.html').write_bytes(page.encode())
