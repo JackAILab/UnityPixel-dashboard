@@ -1,5 +1,11 @@
 {
   "cycle": {
+    "sign_views": [
+      11,
+      2,
+      9,
+      9
+    ],
     "function_views": [
       11,
       289,

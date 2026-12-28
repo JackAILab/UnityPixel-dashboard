@@ -63,6 +63,7 @@ def seed_comparison():
 maze_same,maze_cross=map(ratio,m['maze_seed_exact'])
 reuse_same,reuse_cross=map(ratio,m['response_reuse'])
 steps,loss_match,grad_match,first_change=m['repeated_steps']
+view_count,reversed_count,unreadable_count,changed_count=m['cycle']['sign_views']
 combinations_count,same_totals,different_steps,joint,distinct=m['cycle']['clip_pairs']
 repeat_pairs,kept_steps,clipped_steps,zero_clips=m['cycle']['clipping']
 run_c,run_e=m['p22']['models']
@@ -565,6 +566,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <section id="sign"><small>历史 H3 · P24 主集 · 12 组数字 × 4 次采样 × 3 个模型</small><h2>每一格是一对加减题</h2>
 <div class="legend">{legend}</div><div class="pairgrid">{maps}</div>
 <p>每个模型有 48 对，按结果归类排列。同式复用按函数系数相同统计。合法候选要求能读出一次函数、乘数与常数绝对值正确，并含结束标记。缺合法候选表示至少一页未满足这些条件。只看首次采样，{sum(m['first_signs'][:3])} 对双页合法的候选中有 {m['first_signs'][0]} 对复用了同一函数。</p>
+<p id="sign-views">换用 {view_count} 种字形读法复读同一批图片，唯一两题都对的那一对始终答对。原判两题答反的那一对，只有 {reversed_count} 种读法仍判为答反，其余 {unreadable_count} 种都缺合法候选。共 {changed_count} 对的分类随读法改变。图中保留原判分。</p>
 <p class="note">这批输出只涉及 12 组数字，重复采样不增加独立题数。为区分格式失败与指令失效，后续分别跟踪合法候选率、同式复用率和两题同时答对的比例。</p></section>
 {function_table(m["cycle"]["functions"],m["cycle"]["function_views"])}
 {medoid_table(m["cycle"]["medoid"])}
