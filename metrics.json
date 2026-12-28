@@ -1,5 +1,10 @@
 {
   "cycle": {
+    "smoke_state": [
+      16,
+      16,
+      4
+    ],
     "line_order": [
       7,
       128,

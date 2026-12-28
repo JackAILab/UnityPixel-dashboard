@@ -48,7 +48,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 .winbar span{margin-bottom:10px}.winbar i{width:72%;background:#6e92ec;border-radius:3px 3px 0 0}.winbar:hover i{background:#3157bb}
 .passrow{display:flex;gap:6px;flex-wrap:wrap}.passcount{color:#066755;padding:5px 8px;border-radius:6px;background:#e5f5ef;font-size:14px;font-variant-numeric:tabular-nums}
 </style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#sign">换号结果</a><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#latency">读取耗时</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
-<header><span class="tag">研究进度　/　2026-12-29 02:27 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
+<header><span class="tag">研究进度　/　2026-12-29 02:58 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 144 对题中，只有 1 对两题都正确。125 对题的两页都能读出合法候选程序，其中 123 对仍在计算同一个函数。</p>
 <div class="jump"><a href="#pass-trends">逐题损失 ↓</a><a href="#input-windows">训练窗口 ↓</a><a href="#memory">训练显存 ↓</a><a href="#movements">损失升降 ↓</a><a href="#file-cost">开档实测 ↓</a><a href="#seed-bounds">代码题分差 ↓</a><a href="#step-coverage">拆分步数 ↓</a><a href="#weighted-inputs">指令线索 ↓</a><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
 <section id="sign"><small>历史 H3 · P24 主集 · 12 组数字 × 4 次采样 × 3 个模型</small><h2>每一格是一对加减题</h2>
@@ -236,7 +236,8 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 <p>从第 240 步继续的两段记录中，15360 步输入顺序和学习率全部匹配。主进程局部损失有 1 步完全一致，梯度范数有 0 步完全一致，首次差异出现在第 241 步。现有记录不足以定位原因。</p>
 <p id="clipping">合看 P21b 和 P22c 的 332 对重跑步，前后两次梯度范数均未触发裁剪。可排除这些步跨过裁剪门槛的解释，仍无法确定差异来源。按历史配方和记录的范数推算，16 份训练日志保留的 10,752 步中有 37 步触发裁剪，其中 1 步学习率为零。</p>
 <p id="clip-pairs">把 16 份日志两两配对，每对只比较共同步号。120 对中有 21 对的裁剪次数相同，其中 18 对的触发步号不同。两边同时触发的 25 个配对步中，有 20 个在两路输入中找不到共同题号。各对共用日志，不能当作独立重复。</p>
-<p>已用 CPU 小模型验证跨预热边界的恢复和异常检测。真实四卡短训尚未提交。离线演练覆盖 56 个提交场景，重复调用均未触发第二次模拟提交。其中 3 次在丢失最终回复后，通过核对远端回执副本恢复了模拟作业号。</p><p class="note" id="route-check">另测 25 个传输审查场景，其中 19 个在模拟发送前停止。所有外部命令均被拦截，没有提交真实作业。</p></section>
+<p id="smoke-state">CPU 恢复对照中，连续训练八步与从第六步恢复后再训练两步的结果一致。只改动断点摘要中的计数或类型，旧验证器仍接受了 16 份错误报告。加入梯度记录和保存状态的交叉检查后，拒绝了其中 16 份。另有 4 组部分参数未收到梯度的正常对照均通过。这里没有使用 H3 权重。</p>
+<p>真实四卡短训尚未提交。离线演练覆盖 56 个提交场景，重复调用均未触发第二次模拟提交。其中 3 次在丢失最终回复后，通过核对远端回执副本恢复了模拟作业号。</p><p class="note" id="route-check">另测 25 个传输审查场景，其中 19 个在模拟发送前停止。所有外部命令均被拦截，没有提交真实作业。</p></section>
 <section id="stage-a"><small>Stage A · 本地数据检查 · 待训练</small><h2>首档 256 题，实际会读到哪些样本？</h2>
 <div class="cols"><div><div class="scroll"><table><thead><tr><th>任务</th><th>题面</th><th>答案种类</th><th>逻辑曝光</th></tr></thead><tbody><tr><td>代码</td><td>102</td><td>102</td><td>764</td></tr><tr><td>复制</td><td>26</td><td>26</td><td>196</td></tr><tr><td>加法</td><td>64</td><td>63</td><td>480</td></tr><tr><td>迷宫</td><td>51</td><td>45</td><td>382</td></tr><tr><td>场景</td><td>13</td><td>13</td><td>98</td></tr></tbody></table></div></div><div><p>训练视频 40,448 帧，另有 48 段仅含题面的开发视频，共 7,584 帧。已核对媒体解码，尚未运行模型预编码。</p>
 <p>用合成张量回放四个读取器，共读取 3,840 次。扣除序列并行副本后有 1,920 次逻辑曝光。各有一半题目出现 7 次和 8 次，在第 240、480、720 步重启后题序一致。</p></div></div></section>
