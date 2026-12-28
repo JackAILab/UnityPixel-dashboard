@@ -67,6 +67,7 @@ word_count,drop_hits,toss_hits,toss_groups=m['cycle']['verb_controls']
 line_edits,line_errors,line_keys,line_hits=m['cycle']['line_order']
 verb_hits,unchanged_pairs,wrong_number,ties,edits,restored=m['cycle']['spacing']
 uq_pass,uq_both,uq_out,uq_tie,uq_sets,uq_rgb,uq_pairs=m['cycle']['unequal']
+oe_n,oe_exact,oe_half,oe_pairs,oe_full,oe_wrong=m['cycle']['one_example']
 copy_table=table(['动词','Aligned 通过','Mixed 通过','Mixed 像素全同','Mixed 两题全对','Mixed 主分数'],
                  [[name,f'{a}/128',f'{b}/128',f'{rgb}/128',f'{pairs}/64',f'{score:.0%}']
                   for name,(a,b,rgb,pairs,score) in zip(('原题 pick / omit','改写 pick / drop','改写 pick / toss'),
@@ -639,6 +640,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p>把乘法说明和变量定义整行对调，按固定坐标拼出的 {line_errors} 页都有停止标记，却都无法解析成函数。训练题每行的空白格分布各不相同。按这 {line_keys} 种分布把句子移回原位后，Mixed 在 {line_edits} 种新行序中都能逐像素还原 {line_hits}/128 页答案。改变行序也无法单独检验模型是否理解了指令。</p>
 <p>原题里，两个变量的绝对值相同。另做四套合成题，让两个数的绝对值不同，并交换它们的摆放位置。用 Mixed 图块固定抄第一处或第二处的数字时，两套异号题各通过 {uq_pass}/128 页，反转双对均为 {uq_both}/64。另 {uq_out} 页把数字和另一处的符号拼到了一起。两套同号题都因正负模板同距而拒答 {uq_tie}/128 页。</p>
 <p>改用训练图中与答案符号相同的变量位置作标签，按变量名和动词图块查位置，再把该处符号和数字一起复制。Mixed 查表在 {uq_sets} 套改题中每套都逐像素答对 {uq_rgb}/128 页，反转双对 {uq_pairs}/64。这个对照能排除固定抄某一处数字的做法，仍无法证明模型理解了动词。</p>
+<p>再手工指定按相同字形匹配变量名，并规定交换动词时反转选择位置。两臂各 {oe_n} 个训练图对中，任取一个作示例都能逐像素还原 {oe_exact}/128 页原题答案。去掉交换规则，单例只答对 {oe_half}/128 页，每臂 {oe_pairs:,} 种两例组合中有 {oe_full:,} 种能全对。保留交换规则，把 omit 换成 toss 后，{oe_wrong}/128 页都选中了错误的变量。这些规则利用了已知版式和任务结构。</p>
 <p class="note">原题上，Mixed 拼出的 128 页与标准答案逐像素相同。保留模板但不复制数字，或复制数字却交换正负模板，均为 0 页通过。这说明固定版式下的满分不足以证明理解了指令。这个事后设计的对照无法说明 H3 会采用哪种方法。</p></section>
 {weighted_inputs}
 {input_windows(m["cycle"]["windows"])}
