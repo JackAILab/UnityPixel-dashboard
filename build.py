@@ -324,7 +324,8 @@ def memory_table(rows):
 <p class="note">步末已分配取事件记录的当前值，首步峰值包含加载阶段。合计步数包含重复更新，预留峰值与已分配峰值不能相加。记录不含 PyTorch 之外的分配，也不覆盖最后一条训练事件之后的评估。不能据此确定新配置的显存上限。</p></section>"""
 
 
-def function_table(data):
+def function_table(data,readings):
+    views,lo,hi,joint,joint_first=readings
     (correct,shared,upper,total,first,first_n),*rows=data
     head=['题面','原函数','减法','先加后乘','交换角色','平方','其他函数','未解析']
     body=[[label,*cells] for label,cells in zip(head[2:6],rows,strict=True)]
@@ -332,6 +333,7 @@ def function_table(data):
 <h2>如果只是把答案写错了位置，最多能找回几页？</h2>
 <p>四种新运算共 {total} 页，原判答对 {correct} 页。把每组的四个答案重新分配给四道题，所有组共用一种排法最多答对 {shared} 页。即使看过正确答案再给每组单独挑选排法，也最多答对 {upper} 页。只看首轮，上限为 {first}/{first_n}。</p>
 {table(head,body)}
+<p>只改变第二行的字形读法。{views} 种读法能解析 {lo} 至 {hi} 页，答对的始终是同样的 {correct} 页。若看过答案后逐页挑选读法再重排，上界为 {joint}/{total}，首轮为 {joint_first}/{first_n}。这些读法共用同一批图片，不能当作独立复测。</p>
 <p class="note">行是题面，列是输出匹配的函数。每组固定模型、数字和采样轮次。未解析页保留在分母中。重排只用于检查答案覆盖，不能作为模型成绩。</p></section>"""
 
 
@@ -564,7 +566,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <div class="legend">{legend}</div><div class="pairgrid">{maps}</div>
 <p>每个模型有 48 对，按结果归类排列。同式复用按函数系数相同统计。合法候选要求能读出一次函数、乘数与常数绝对值正确，并含结束标记。缺合法候选表示至少一页未满足这些条件。只看首次采样，{sum(m['first_signs'][:3])} 对双页合法的候选中有 {m['first_signs'][0]} 对复用了同一函数。</p>
 <p class="note">这批输出只涉及 12 组数字，重复采样不增加独立题数。为区分格式失败与指令失效，后续分别跟踪合法候选率、同式复用率和两题同时答对的比例。</p></section>
-{function_table(m["cycle"]["functions"])}
+{function_table(m["cycle"]["functions"],m["cycle"]["function_views"])}
 {medoid_table(m["cycle"]["medoid"])}
 {stroke_html}
 {role_section}

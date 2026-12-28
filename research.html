@@ -48,7 +48,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 .winbar span{margin-bottom:10px}.winbar i{width:72%;background:#6e92ec;border-radius:3px 3px 0 0}.winbar:hover i{background:#3157bb}
 .passrow{display:flex;gap:6px;flex-wrap:wrap}.passcount{color:#066755;padding:5px 8px;border-radius:6px;background:#e5f5ef;font-size:14px;font-variant-numeric:tabular-nums}
 </style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#sign">换号结果</a><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#latency">读取耗时</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
-<header><span class="tag">研究进度　/　2026-12-28 19:56 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
+<header><span class="tag">研究进度　/　2026-12-28 20:27 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 144 对题中，只有 1 对两题都正确。125 对题的两页都能读出合法候选程序，其中 123 对仍在计算同一个函数。</p>
 <div class="jump"><a href="#pass-trends">逐题损失 ↓</a><a href="#input-windows">训练窗口 ↓</a><a href="#memory">训练显存 ↓</a><a href="#movements">损失升降 ↓</a><a href="#file-cost">开档实测 ↓</a><a href="#seed-bounds">代码题分差 ↓</a><a href="#step-coverage">拆分步数 ↓</a><a href="#weighted-inputs">指令线索 ↓</a><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
 <section id="sign"><small>历史 H3 · P24 主集 · 12 组数字 × 4 次采样 × 3 个模型</small><h2>每一格是一对加减题</h2>
@@ -59,6 +59,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 <h2>如果只是把答案写错了位置，最多能找回几页？</h2>
 <p>四种新运算共 576 页，原判答对 2 页。把每组的四个答案重新分配给四道题，所有组共用一种排法最多答对 6 页。即使看过正确答案再给每组单独挑选排法，也最多答对 7 页。只看首轮，上限为 0/144。</p>
 <div class="scroll"><table><thead><tr><th>题面</th><th>原函数</th><th>减法</th><th>先加后乘</th><th>交换角色</th><th>平方</th><th>其他函数</th><th>未解析</th></tr></thead><tbody><tr><td>减法</td><td>123</td><td>2</td><td>0</td><td>0</td><td>0</td><td>5</td><td>14</td></tr><tr><td>先加后乘</td><td>88</td><td>3</td><td>0</td><td>0</td><td>0</td><td>2</td><td>51</td></tr><tr><td>交换角色</td><td>9</td><td>0</td><td>0</td><td>0</td><td>0</td><td>17</td><td>118</td></tr><tr><td>平方</td><td>16</td><td>1</td><td>0</td><td>3</td><td>0</td><td>33</td><td>91</td></tr></tbody></table></div>
+<p>只改变第二行的字形读法。11 种读法能解析 289 至 314 页，答对的始终是同样的 2 页。若看过答案后逐页挑选读法再重排，上界为 8/576，首轮为 1/144。这些读法共用同一批图片，不能当作独立复测。</p>
 <p class="note">行是题面，列是输出匹配的函数。每组固定模型、数字和采样轮次。未解析页保留在分母中。重排只用于检查答案覆盖，不能作为模型成绩。</p></section>
 <section id="medoid"><small>历史 H3 · P24 主集 · 四次采样的事后对照</small>
 <h2>两道题各选一次，会选中同一轮吗？</h2>
