@@ -249,6 +249,9 @@ rule=table(['加法题来源','错误规则答对','逐题正确率'],
     zip(['原诊断页','新增诊断页','完整训练池'],diag['shortcut'],strict=True)])
 exposure=table(['总题数 × 960 步','两侧未见','只见一侧','两侧见过'],
     [[f'{size:,}',*row] for size,row in zip([256,1024,4096],diag['seen'],strict=True)])
+same_table=table(["计划题数","计划步数","出现过的答案","三个答案均未出现的组"],
+                 [[f'{n:,}',f'{steps:,}',f'{seen}/120',f'{left}/40']
+                  for n,steps,seen,left in m['cycle']['same_sum']])
 unit_table=table(["实验","总页数","纯数字","和的个位命中","重排均值（和）","任一加数个位命中","重排均值（加数）"],
                  [[name,n,t,a,f'{b/100:.2f}',c,f'{e/100:.2f}']
                   for name,(n,t,a,b,c,e) in zip(('P20b','P20c','P20d','P21a','合计'),m['cycle']['math_units'],strict=True)])
@@ -749,6 +752,12 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 {unit_table}
 <p>按采样种子分组，在每组内重新分配题号，四个模型共用同一分配。表中均值来自全部分配方式，单位为页。原配对中有 1 页同时命中和的个位与加数的个位。</p>
 <p class="note">逐次去掉一道题后，合计的加数个位命中仍高于重排均值，和的个位命中仍低于均值。不同模型的差距不一，P21a 的加数命中只略高于均值。这些结果不能证明模型在抄数。P21a 缺少最终保存事件。</p></section>
+<section id="same-sum"><small>P26 · 合成题面与采样计划 · 无模型预测</small>
+<h2>同时改两个个位，答案应该变吗？</h2>
+<p>手写示例中，241 + 364 和 242 + 363 都得 605。只改左边得到 606，只改右边得到 604。每道题再交换左右位置。正确答案的个位与两个加数的个位都不同。</p>
+<p>共 40 组、320 张题面。用两个种子模拟，假定每页都写本组最常见的和，能答对 320/640 页，同和题对也能全部通过，却没有一组八页全对。</p>
+{same_table}
+<p class="note">新题的加数对没有出现在已核对的训练和开发清单中，但 120 种答案全在本地训练池里。按种子 42 回放采样计划，五份计划中三个答案都未出现的共同子集仅 3 组，且全是四位数答案。表中统计计划读取的答案数，尚未训练。</p></section>
 {carry_html}
 {route_section}
 <section id="coverage"><small>离线训练清单 · 固定 12 道迷宫开发题</small><h2>有几道新迷宫能沿用训练中的路线？</h2>
