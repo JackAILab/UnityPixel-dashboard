@@ -63,6 +63,10 @@ def seed_comparison():
 maze_same,maze_cross=map(ratio,m['maze_seed_exact'])
 reuse_same,reuse_cross=map(ratio,m['response_reuse'])
 steps,loss_match,grad_match,first_change=m['repeated_steps']
+pair_rows=m['cycle']['batch_repeats']
+_,pair_total,pair_repeat,_,pair_left,pair_changed=pair_rows[-1]
+batch_table=table(['训练题数','合计步数','原重复步','8 步内剩余','32 步内剩余','32 步内改动'],
+                  [[f'{v:,}' for v in row] for row in pair_rows])
 view_count,reversed_count,unreadable_count,changed_count=m['cycle']['sign_views']
 combinations_count,same_totals,different_steps,joint,distinct=m['cycle']['clip_pairs']
 repeat_pairs,kept_steps,clipped_steps,zero_clips=m['cycle']['clipping']
@@ -646,6 +650,12 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p>用合成张量回放四个读取器，共读取 {a['reads']:,} 次。扣除序列并行副本后有 {a['logical']:,} 次逻辑曝光。各有一半题目出现 7 次和 8 次，在第 {'、'.join(map(str,a['restarts']))} 步重启后题序一致。</p></div></div></section>
 <div class="grid" id="scale"><article id="coverage-steps"><small>CPU 采样回放 · 全局批量 2</small><h2>不同规模的样本覆盖</h2>{scale}<p>“新见”按本档读到、上一档没有读到的题目计。直接使用嵌套前缀时，4,096 到 99,992 四档的前 960 步题序完全相同。表中按任务内重排后的顺序统计。训练池来自本地交接重建，待与发布版本比对。4,096 题按任务堆叠时有三类零曝光，交错后五类均被读到。</p></article>
 <article id="compute"><small>按历史四卡吞吐估算</small><h2>固定步数与等平均曝光</h2>{budget}<p>仅估算预编码和训练开销。每题平均 7.5 次时，4,096 题需 15,360 步。先验证 256 和 1,024 两档，按独立开发收益和真实卡时决定下一档。</p></article></div>
+<section id="batch-repeats"><small>CPU 采样回放与交换模拟 · 每题平均出现 7.5 次 · 未训练</small>
+<h2>同两道题会反复出现在一个更新步里吗？</h2>
+<p>每步读两道题。两道题的编号与先前某一步完全相同，就记一个重复步。每个种子单独计数，再合计五次回放。最大档共 {pair_total:,} 步，其中 {pair_repeat:,} 步重复，占 {pair_repeat/pair_total:.3%}。</p>
+{batch_table}
+<p>在同一遍内，只交换第二路任务相同的两道题。分别把交换距离限制在 8 步或 32 步以内，每次都从原顺序开始。每题出现次数、每步任务类别和末半遍的题号保持不变。</p>
+<p>最大档允许相隔 32 步时，改动 {pair_changed:,} 步，剩 {pair_left:,} 个重复步。题号对应的学习率和噪声仍可能变化。尚无模型效果证据，训练计划沿用原顺序。</p></section>
 <section id="views"><small>离线回放 · 960 步 · 种子 42</small><h2>读到的题面与答案页有多少种？</h2>{views}
 <p>题面和答案页分别按内容去重。4,096 题的完整训练池有 3,405 种答案页，固定预算下只读到 1,726 种。数学题可能有相同的答案，不同迷宫也可能有相同的参考路径。</p>
 <p>右侧两列表示每个读取器接收四个编码器样本的占比与 25% 相差最多几个百分点。分开编码顺序和训练顺序后，两个读取器都能接收四个来源，五个种子的逐步训练题序保持不变。数据来自采样器回放，尚无上机吞吐或精度结论。</p></section>
