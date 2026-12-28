@@ -48,7 +48,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 .winbar span{margin-bottom:10px}.winbar i{width:72%;background:#6e92ec;border-radius:3px 3px 0 0}.winbar:hover i{background:#3157bb}
 .passrow{display:flex;gap:6px;flex-wrap:wrap}.passcount{color:#066755;padding:5px 8px;border-radius:6px;background:#e5f5ef;font-size:14px;font-variant-numeric:tabular-nums}
 </style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#sign">换号结果</a><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#latency">读取耗时</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
-<header><span class="tag">研究进度　/　2026-12-29 05:27 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
+<header><span class="tag">研究进度　/　2026-12-29 06:27 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 144 对题中，只有 1 对两题都正确。125 对题的两页都能读出合法候选程序，其中 123 对仍在计算同一个函数。</p>
 <div class="jump"><a href="#pass-trends">逐题损失 ↓</a><a href="#input-windows">训练窗口 ↓</a><a href="#memory">训练显存 ↓</a><a href="#movements">损失升降 ↓</a><a href="#file-cost">开档实测 ↓</a><a href="#seed-bounds">代码题分差 ↓</a><a href="#step-coverage">拆分步数 ↓</a><a href="#weighted-inputs">指令线索 ↓</a><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
 <section id="sign"><small>历史 H3 · P24 主集 · 12 组数字 × 4 次采样 × 3 个模型</small><h2>每一格是一对加减题</h2>
@@ -322,6 +322,12 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 <div class="range"><span>先编码 <b class="measure">1,456</b> 条</span><span>推迟 <b class="measure">1,616</b> 条</span></div>
 <p>已缓存的题可覆盖其中 <b class="measure">503</b> 道。为让四个编码进程的分片都满四条，首次编码还会包含 <b class="measure">39</b> 条暂时用不到的记录。按历史速率，推迟的工作约合 <b class="measure">5.79–5.91</b> GPU 小时。若继续扩量，仍需补齐。</p></div></div>
 <p class="note">第 961 步两套索引就会读到不同题目。不能延长短索引训练，也不能跨索引恢复。真实潜变量和 GPU 速度尚未核验。</p></section>
+<section id="math-units"><small>历史 H3 · 加法开发页 · 同种子重排</small>
+<h2>输出末位更常对上加数，还是对上和？</h2>
+<p>复读 360 张历史加法页，整题全对 0 张。下表只列训练时读过加法题的四个模型，每个模型在同样的 12 道题上各采样四次。只看带 STOP 的一至四位纯数字，其他输出仍计入总页数。</p>
+<div class="scroll"><table><thead><tr><th>实验</th><th>总页数</th><th>纯数字</th><th>和的个位命中</th><th>重排均值（和）</th><th>任一加数个位命中</th><th>重排均值（加数）</th></tr></thead><tbody><tr><td>P20b</td><td>48</td><td>23</td><td>2</td><td>2.08</td><td>8</td><td>5.00</td></tr><tr><td>P20c</td><td>48</td><td>28</td><td>3</td><td>4.00</td><td>19</td><td>8.58</td></tr><tr><td>P20d</td><td>48</td><td>25</td><td>1</td><td>2.08</td><td>13</td><td>7.17</td></tr><tr><td>P21a</td><td>48</td><td>37</td><td>0</td><td>0.75</td><td>8</td><td>7.92</td></tr><tr><td>合计</td><td>192</td><td>113</td><td>6</td><td>8.92</td><td>48</td><td>28.67</td></tr></tbody></table></div>
+<p>按采样种子分组，在每组内重新分配题号，四个模型共用同一分配。表中均值来自全部分配方式，单位为页。原配对中有 1 页同时命中和的个位与加数的个位。</p>
+<p class="note">逐次去掉一道题后，合计的加数个位命中仍高于重排均值，和的个位命中仍低于均值。不同模型的差距不一，P21a 的加数命中只略高于均值。这些结果不能证明模型在抄数。P21a 缺少最终保存事件。</p></section>
 <section id="carry"><small>P26 · 合成加法对照 · 无模型预测</small>
 <h2>错误的进位规则也能在原题上拿满分</h2>
 <div class="cols"><div><div class="scroll"><table><thead><tr><th>加法题来源</th><th>错误规则答对</th><th>逐题正确率</th></tr></thead><tbody><tr><td>原诊断页</td><td>288/288</td><td>100.00%</td></tr><tr><td>新增诊断页</td><td>144/384</td><td>37.50%</td></tr><tr><td>完整训练池</td><td>9,592/25,000</td><td>38.37%</td></tr></tbody></table></div></div><div><p>在个位和十位，只在写出零时向高位进一。这条错误规则通过了全部原题，却在新增题对中两题都答对 <b class="trial">0/192</b> 次。</p>

@@ -249,6 +249,9 @@ rule=table(['加法题来源','错误规则答对','逐题正确率'],
     zip(['原诊断页','新增诊断页','完整训练池'],diag['shortcut'],strict=True)])
 exposure=table(['总题数 × 960 步','两侧未见','只见一侧','两侧见过'],
     [[f'{size:,}',*row] for size,row in zip([256,1024,4096],diag['seen'],strict=True)])
+unit_table=table(["实验","总页数","纯数字","和的个位命中","重排均值（和）","任一加数个位命中","重排均值（加数）"],
+                 [[name,n,t,a,f'{b/100:.2f}',c,f'{e/100:.2f}']
+                  for name,(n,t,a,b,c,e) in zip(('P20b','P20c','P20d','P21a','合计'),m['cycle']['math_units'],strict=True)])
 carry_html=f"""<section id="carry"><small>P26 · 合成加法对照 · 无模型预测</small>
 <h2>错误的进位规则也能在原题上拿满分</h2>
 <div class="cols"><div>{rule}</div><div><p>在个位和十位，只在写出零时向高位进一。这条错误规则通过了全部原题，却在新增题对中两题都答对 {trial(fraction(diag['both']))} 次。</p>
@@ -740,6 +743,12 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <div class="range"><span>先编码 {stat(f'{encode:,}')} 条</span><span>推迟 {stat(f'{later:,}')} 条</span></div>
 <p>已缓存的题可覆盖其中 {stat(hit)} 道。为让四个编码进程的分片都满四条，首次编码还会包含 {stat(padding)} 条暂时用不到的记录。按历史速率，推迟的工作约合 {stat(f'{low:.2f}–{high:.2f}')} GPU 小时。若继续扩量，仍需补齐。</p></div></div>
 <p class="note">第 961 步两套索引就会读到不同题目。不能延长短索引训练，也不能跨索引恢复。真实潜变量和 GPU 速度尚未核验。</p></section>
+<section id="math-units"><small>历史 H3 · 加法开发页 · 同种子重排</small>
+<h2>输出末位更常对上加数，还是对上和？</h2>
+<p>复读 360 张历史加法页，整题全对 0 张。下表只列训练时读过加法题的四个模型，每个模型在同样的 12 道题上各采样四次。只看带 STOP 的一至四位纯数字，其他输出仍计入总页数。</p>
+{unit_table}
+<p>按采样种子分组，在每组内重新分配题号，四个模型共用同一分配。表中均值来自全部分配方式，单位为页。原配对中有 1 页同时命中和的个位与加数的个位。</p>
+<p class="note">逐次去掉一道题后，合计的加数个位命中仍高于重排均值，和的个位命中仍低于均值。不同模型的差距不一，P21a 的加数命中只略高于均值。这些结果不能证明模型在抄数。P21a 缺少最终保存事件。</p></section>
 {carry_html}
 {route_section}
 <section id="coverage"><small>离线训练清单 · 固定 12 道迷宫开发题</small><h2>有几道新迷宫能沿用训练中的路线？</h2>
