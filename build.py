@@ -311,6 +311,18 @@ def recent_sections(data):
 
 history_moves,reading_cost=recent_sections(m['cycle'])
 
+def medoid_table(rows):
+    head=['变体','分别选后同轮','分别选双对','其中同轮双对','共同选双对','同轮双对上限']
+    body=[[label]+[f'{v}/{n}' for v in cells] for label,(n,*cells) in
+          zip(['等价改写','改变运算'],rows,strict=True)]
+    return f"""<section id="medoid"><small>历史 H3 · P24 主集 · 四次采样的事后对照</small>
+<h2>两道题各选一次，会选中同一轮吗？</h2>
+<p>把原题与变体配成一对。同轮两页用同一噪声种子。每道题生成四次，分别选时取与其余输出的编辑距离之和最小的答案。共同选时把两道题的距离相加，选总和最小的一轮。</p>
+{table(head,body)}
+<p>双对指原题与变体都答对。等价改写中，分别选有 {rows[0][2]} 对双对，其中 {rows[0][3]} 对来自同一轮。共同选保留同轮条件，仍有 {rows[0][4]} 对双对。换成新运算后，两种选法都没有双对。</p>
+<p class="note">并列时取较早的一轮。统一调换四轮顺序的 24 种排法下，两种选法各自的双对总数稳定，但分别选后能否同轮会变化。上限使用正确答案逐对挑选。只有 12 组数字，原题重复用于不同变体。</p></section>"""
+
+
 def pass_trends(rows):
     def fact(x,y):
         return f'<b class="trendfact">{x:,}/{y:,}</b>'
@@ -528,6 +540,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <div class="legend">{legend}</div><div class="pairgrid">{maps}</div>
 <p>每个模型有 48 对，按结果归类排列。同式复用按函数系数相同统计。合法候选要求能读出一次函数、乘数与常数绝对值正确，并含结束标记。缺合法候选表示至少一页未满足这些条件。只看首次采样，{sum(m['first_signs'][:3])} 对双页合法的候选中有 {m['first_signs'][0]} 对复用了同一函数。</p>
 <p class="note">这批输出只涉及 12 组数字，重复采样不增加独立题数。为区分格式失败与指令失效，后续分别跟踪合法候选率、同式复用率和两题同时答对的比例。</p></section>
+{medoid_table(m["cycle"]["medoid"])}
 {stroke_html}
 {role_section}
 {span_html}
