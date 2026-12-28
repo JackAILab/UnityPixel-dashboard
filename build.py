@@ -249,6 +249,8 @@ rule=table(['加法题来源','错误规则答对','逐题正确率'],
     zip(['原诊断页','新增诊断页','完整训练池'],diag['shortcut'],strict=True)])
 exposure=table(['总题数 × 960 步','两侧未见','只见一侧','两侧见过'],
     [[f'{size:,}',*row] for size,row in zip([256,1024,4096],diag['seen'],strict=True)])
+unseen_table=table(["计划题数","原组 · 960 步","新组 · 960 步","原组 · 等曝光","新组 · 等曝光"],
+                   [[f'{n:,}',*map(str,sizes)] for n,*sizes in m['cycle']['unseen']])
 same_table=table(["计划题数","计划步数","出现过的答案","三个答案均未出现的组"],
                  [[f'{n:,}',f'{steps:,}',f'{seen}/120',f'{left}/40']
                   for n,steps,seen,left in m['cycle']['same_sum']])
@@ -758,6 +760,11 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p>共 40 组、320 张题面。用两个种子模拟，假定每页都写本组最常见的和，能答对 320/640 页，同和题对也能全部通过，却没有一组八页全对。</p>
 {same_table}
 <p class="note">新题的加数对没有出现在已核对的训练和开发清单中，但 120 种答案全在本地训练池里。按种子 42 回放采样计划，五份计划中三个答案都未出现的共同子集仅 3 组，且全是四位数答案。表中统计计划读取的答案数，尚未训练。</p></section>
+<section id="unseen-sums"><small>P26 · 采样回放 · 无新增训练</small>
+<h2>训练规模增加后，哪些题组还能避开已读答案？</h2>
+<p>另做 40 组，逐页保留两个加数的个位、答案位数和换序方式，选题时排除 4,096 题档的全部加法答案。每个单元格统计五个采样种子下，组内三个答案都没有被读到的共同组数，分母均为 40。</p>
+{unseen_table}
+<p class="note">等曝光按全池每题平均 7.5 次计算。新组在前三档都满足条件，到 16,384 题档只剩 1 组。完整训练池包含新组的全部 120 种答案。筛选也改变了答案大小的分布，不能把两套题的成绩差直接归因于见过答案。</p></section>
 {carry_html}
 {route_section}
 <section id="coverage"><small>离线训练清单 · 固定 12 道迷宫开发题</small><h2>有几道新迷宫能沿用训练中的路线？</h2>
