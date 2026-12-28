@@ -311,6 +311,17 @@ def recent_sections(data):
 
 history_moves,reading_cost=recent_sections(m['cycle'])
 
+def memory_table(rows):
+    head=['起点','段数','步末已分配','首步峰值','已分配峰值','预留峰值','首次达峰']
+    body=[[label,n,*[f'{x:.3f}' for x in levels],f'第 {step} 步']
+          for label,(n,*levels,step) in zip(['从头训练','断点恢复'],rows,strict=True)]
+    return f"""<section id="memory"><small>历史 H3 · PyTorch 分配器 · 四秩取最大值 · GiB</small>
+<h2>从头训练时，只看首步会低估已分配峰值</h2>
+<p>从头训练的各段都在第二步达到已分配峰值。两段断点恢复都在第一步达峰。所有记录中，第 8 步后没有一个秩刷新峰值。首次达峰按进程内步数计算。</p>
+{table(head,body)}
+<p class="note">步末已分配取事件记录的当前值，首步峰值包含加载阶段。合计步数包含重复更新，预留峰值与已分配峰值不能相加。记录不含 PyTorch 之外的分配，也不覆盖最后一条训练事件之后的评估。不能据此确定新配置的显存上限。</p></section>"""
+
+
 def medoid_table(rows):
     head=['变体','分别选后同轮','分别选双对','其中同轮双对','共同选双对','同轮双对上限']
     body=[[label]+[f'{v}/{n}' for v in cells] for label,(n,*cells) in
@@ -535,7 +546,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 </style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#sign">换号结果</a><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#latency">读取耗时</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
 <header><span class="tag">研究进度　/　{stamp} 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 {sum(totals)} 对题中，只有 {right} 对两题都正确。{valid} 对题的两页都能读出合法候选程序，其中 {repeated} 对仍在计算同一个函数。</p>
-<div class="jump"><a href="#pass-trends">逐题损失 ↓</a><a href="#input-windows">训练窗口 ↓</a><a href="#movements">损失升降 ↓</a><a href="#file-cost">开档实测 ↓</a><a href="#seed-bounds">代码题分差 ↓</a><a href="#step-coverage">拆分步数 ↓</a><a href="#weighted-inputs">指令线索 ↓</a><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
+<div class="jump"><a href="#pass-trends">逐题损失 ↓</a><a href="#input-windows">训练窗口 ↓</a><a href="#memory">训练显存 ↓</a><a href="#movements">损失升降 ↓</a><a href="#file-cost">开档实测 ↓</a><a href="#seed-bounds">代码题分差 ↓</a><a href="#step-coverage">拆分步数 ↓</a><a href="#weighted-inputs">指令线索 ↓</a><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
 <section id="sign"><small>历史 H3 · P24 主集 · 12 组数字 × 4 次采样 × 3 个模型</small><h2>每一格是一对加减题</h2>
 <div class="legend">{legend}</div><div class="pairgrid">{maps}</div>
 <p>每个模型有 48 对，按结果归类排列。同式复用按函数系数相同统计。合法候选要求能读出一次函数、乘数与常数绝对值正确，并含结束标记。缺合法候选表示至少一页未满足这些条件。只看首次采样，{sum(m['first_signs'][:3])} 对双页合法的候选中有 {m['first_signs'][0]} 对复用了同一函数。</p>
@@ -598,6 +609,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 {history_moves}
 {loss_section}
 {cost_html}
+{memory_table(m["cycle"]["memory"])}
 <section id="latency"><small>历史 H3 · {lat['models']} 次实验 · 四卡训练事件</small>
 <h2>同一道题，第一次读要多等多久？</h2><div class="cols"><div>{reads}</div>
 <div class="insight"><strong>{lat['slower']:,} / {lat['matched']:,} 组首次更慢</strong>
