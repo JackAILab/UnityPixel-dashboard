@@ -63,6 +63,10 @@ def seed_comparison():
 maze_same,maze_cross=map(ratio,m['maze_seed_exact'])
 reuse_same,reuse_cross=map(ratio,m['response_reuse'])
 steps,loss_match,grad_match,first_change=m['repeated_steps']
+condition_labels=['赋值变量顺序','首个值的符号','指令变量顺序','动词顺序']
+condition_table=table(['变化条件','Aligned 训练对','Mixed 训练对','Aligned 覆盖','Mixed 覆盖'],
+                      [[label,a,b,f'{c}/64',f'{d}/64'] for label,(a,b,c,d) in
+                       zip(condition_labels,m['cycle']['axes_coverage'],strict=True)])
 pair_rows=m['cycle']['batch_repeats']
 _,pair_total,pair_repeat,_,pair_left,pair_changed=pair_rows[-1]
 batch_table=table(['训练题数','合计步数','原重复步','8 步内剩余','32 步内剩余','32 步内改动'],
@@ -594,6 +598,12 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p class="note">先看两臂共用的题，再分别报告各自独有的题。直接比较全部反转对的平均表现，还会混入数字组和题目构成的差异。开发评测仍使用同一套 64 对题。</p>
 <details class="context"><summary>遮住变量名后，还能靠题面查表答对多少题？</summary>
 <p>按剩余像素完全相同的题面分组，每组只给一个答案，选组内出现最多的参考答案。遮掉两行变量名后，Aligned 仍可全部查对，Mixed 和开发集最多查对一半。这个上限允许记住本批次的全部标签，不能衡量新题泛化。</p>{mask_rows}</details></section>
+<section id="condition-pairs"><small>P25 · 本地候选包核对 · 未训练</small>
+<h2>训练题覆盖了哪些换号条件？</h2>
+<p>每次只改一个条件，答案就应换号。前两列数字是训练题对数。后两列看开发集的 64 对题里，有多少对能在同一组训练数字下找到相同的变量名和条件组合。开发题使用新数字和新措辞。</p>
+{condition_table}
+<p>每臂的 192 道训练题可组成 192 个单条件反转对，同一道题可参与多对。Aligned 集中在两种变化上，每种只覆盖一半开发对。Mixed 把题对均分到四种变化上，每个开发对都能在两组训练数字中找到相同结构。四行共用 128 道开发题。</p>
+<p class="note">合成评分对照中，三条规则分别忽略前三个条件之一。只换动词时，每条规则都有 32 对两题全对，另 32 对两题全反。单独改变被忽略的条件时，64 对都给出相同答案。主指标仍是每组 16 题全对率按六个数字块等权平均。</p></section>
 {weighted_inputs}
 {input_windows(m["cycle"]["windows"])}
 <section id="p22"><small>历史 H3 · 五项开发评测 · 已复核 288 张生成图</small><h2>代码题答对更多，其他任务也进步了吗？</h2><p>在相同的 12 道代码开发题上，P22e 首次采样答对 {run_e['first'][0]} 道，P22c 答对 {run_c['first'][0]} 道。复制题相差一道，加法、迷宫和场景都没有通过。</p>
