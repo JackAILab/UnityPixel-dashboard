@@ -213,6 +213,7 @@ cost_html=f"""<section id="unit-cost"><small>历史 H3 · 四卡作业 · 含重
 <p class="note">保留题次按最终训练进度计算，重复学习同一道题会再次计入。各实验内去重时，同一题在一个实验里只计一次，跨实验分别计数。两行都包含作业内评测，不含独立编码和单独评测作业。这批分配已计入历史总额。</p></section>"""
 peak=m['cycle']['peak_overlap']
 (peak_p21_count,peak_p21_video,peak_p21_norm),(peak_p22_count,peak_p22_video,peak_p22_norm)=peak['replays']
+norm_freq,norm_share,norm_miss,norm_lost,norm_late,norm_drop=m['cycle']['norm_share']
 peak_table=table(['取前','每项入选步数','总损失命中裁剪','视频损失命中裁剪','总损失与梯度重合','视频损失与梯度重合'],
                  [[f'{q}%',f'{n:,}',f'{a}/36',f'{b}/36',f'{x:,}/{n:,}',f'{y:,}/{n:,}']
                   for q,n,a,b,x,y in peak['rows']])
@@ -694,6 +695,8 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p>在每份日志中排除学习率为零的首步，再把首路总损失、首路视频损失和整步梯度范数分别从高到低排序。每种指标取相同比例，步数向上取整。10,736 个保留步中，按原配方推算有 36 步触发裁剪。按总损失取前 10%，只能找到其中 {peak["rows"][1][2]} 步。</p>
 {peak_table}
 <p>后两列比较高损失与高梯度两份名单的共同步数。每份名单都按实验分别筛选后汇总。原日志只记录了第一路的损失，训练时应同时保留两路损失和裁剪前的整步梯度范数。</p>
+<p>触发裁剪的步骤只占正学习率步数的 {norm_freq/100:.2f}%，却占裁剪前梯度范数平方和的 {norm_share/100:.2f}%。合并两种损失各自的前 10% 仍漏掉 {norm_miss} 步，占全部正学习率步骤范数平方和的 {norm_lost/100:.2f}%。有 {norm_late} 次裁剪发生在各次训练的第 8 步之后。</p>
+<p class="note">标量模拟固定历史记录，逐步乘以裁剪系数后，范数平方和减少 {norm_drop/100:.2f}%。历史日志未记录裁剪后的张量，不能由此推断参数更新幅度。</p>
 <p class="note">只看各自重跑区间的前 10%，P21b 的高视频损失步号重合 {peak_p21_video}/{peak_p21_count}，高梯度步号重合 {peak_p21_norm}/{peak_p21_count}。P22c 分别为 {peak_p22_video}/{peak_p22_count} 和 {peak_p22_norm}/{peak_p22_count}。相同步号两次都进入高值名单，数值仍可能不同。</p></section>
 <section id="stage-a"><small>Stage A · 本地数据检查 · 待训练</small><h2>首档 256 题，实际会读到哪些样本？</h2>
 <div class="cols"><div>{stage}</div><div><p>训练视频 {a['frames']:,} 帧，另有 {a['dev']} 段仅含题面的开发视频，共 {a['dev_frames']:,} 帧。已核对媒体解码，尚未运行模型预编码。</p>

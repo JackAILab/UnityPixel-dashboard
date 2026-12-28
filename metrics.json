@@ -1,5 +1,13 @@
 {
   "cycle": {
+    "norm_share": [
+      34,
+      5054,
+      15,
+      980,
+      31,
+      3975
+    ],
     "peak_overlap": {
       "rows": [
         [
