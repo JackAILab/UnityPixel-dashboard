@@ -63,6 +63,7 @@ def seed_comparison():
 maze_same,maze_cross=map(ratio,m['maze_seed_exact'])
 reuse_same,reuse_cross=map(ratio,m['response_reuse'])
 steps,loss_match,grad_match,first_change=m['repeated_steps']
+word_count,drop_hits,toss_hits,toss_groups=m['cycle']['verb_controls']
 glyph_table=table(['查表来源','图块组合数','两处命中','仅第一处','仅第二处','首帧两处'],
                   [[name,row[0],*[f'{v}/128' for v in row[1:]]] for name,row in
                    zip(('Aligned','Mixed'),m['cycle']['glyph_lookup'],strict=True)])
@@ -612,6 +613,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p>从训练题中截取定义行的变量名和正负号、指令行的变量名和动词，记录对应答案的正负号。对每道开发题，按相同位置的像素绝对差之和找最近的训练图块组合。表中各项命中数都以同一批 128 页为分母。</p>
 {glyph_table}
 <p>Mixed 训练题提供 48 种图块组合。两处都看时，开发题的两个动词合起来更接近同义的训练动词组合，查表命中全部符号。只看第一处或第二处时，都只命中一半。用视频首帧复核两处，逐页结果不变。</p>
+<p>另做 {word_count} 组等长动词对照，沿用相同数字和答案。用 Mixed 图块查表，pick / drop 命中 {drop_hits}/128 个符号，只把 drop 换成 toss 就变成 {toss_hits}/128。包含 toss 的 {toss_groups} 组都出现这种反转。这里把两个词都解释为舍弃，toss 更口语化。新题仅用于诊断，不计入原评分。</p>
 <p class="note">这个方法预先知道文字所在位置，既不识别数字，也不生成函数。符号全对仍可能来自字形相似，无法据此判断模型是否理解了指令。</p></section>
 {weighted_inputs}
 {input_windows(m["cycle"]["windows"])}

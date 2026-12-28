@@ -48,7 +48,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 .winbar span{margin-bottom:10px}.winbar i{width:72%;background:#6e92ec;border-radius:3px 3px 0 0}.winbar:hover i{background:#3157bb}
 .passrow{display:flex;gap:6px;flex-wrap:wrap}.passcount{color:#066755;padding:5px 8px;border-radius:6px;background:#e5f5ef;font-size:14px;font-variant-numeric:tabular-nums}
 </style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#sign">换号结果</a><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#latency">读取耗时</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
-<header><span class="tag">研究进度　/　2026-12-29 00:27 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
+<header><span class="tag">研究进度　/　2026-12-29 00:58 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 144 对题中，只有 1 对两题都正确。125 对题的两页都能读出合法候选程序，其中 123 对仍在计算同一个函数。</p>
 <div class="jump"><a href="#pass-trends">逐题损失 ↓</a><a href="#input-windows">训练窗口 ↓</a><a href="#memory">训练显存 ↓</a><a href="#movements">损失升降 ↓</a><a href="#file-cost">开档实测 ↓</a><a href="#seed-bounds">代码题分差 ↓</a><a href="#step-coverage">拆分步数 ↓</a><a href="#weighted-inputs">指令线索 ↓</a><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
 <section id="sign"><small>历史 H3 · P24 主集 · 12 组数字 × 4 次采样 × 3 个模型</small><h2>每一格是一对加减题</h2>
@@ -121,6 +121,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 <p>从训练题中截取定义行的变量名和正负号、指令行的变量名和动词，记录对应答案的正负号。对每道开发题，按相同位置的像素绝对差之和找最近的训练图块组合。表中各项命中数都以同一批 128 页为分母。</p>
 <div class="scroll"><table><thead><tr><th>查表来源</th><th>图块组合数</th><th>两处命中</th><th>仅第一处</th><th>仅第二处</th><th>首帧两处</th></tr></thead><tbody><tr><td>Aligned</td><td>24</td><td>64/128</td><td>64/128</td><td>64/128</td><td>64/128</td></tr><tr><td>Mixed</td><td>48</td><td>128/128</td><td>64/128</td><td>64/128</td><td>128/128</td></tr></tbody></table></div>
 <p>Mixed 训练题提供 48 种图块组合。两处都看时，开发题的两个动词合起来更接近同义的训练动词组合，查表命中全部符号。只看第一处或第二处时，都只命中一半。用视频首帧复核两处，逐页结果不变。</p>
+<p>另做 12 组等长动词对照，沿用相同数字和答案。用 Mixed 图块查表，pick / drop 命中 128/128 个符号，只把 drop 换成 toss 就变成 0/128。包含 toss 的 4 组都出现这种反转。这里把两个词都解释为舍弃，toss 更口语化。新题仅用于诊断，不计入原评分。</p>
 <p class="note">这个方法预先知道文字所在位置，既不识别数字，也不生成函数。符号全对仍可能来自字形相似，无法据此判断模型是否理解了指令。</p></section>
 <section id="weighted-inputs"><small>P25 · 训练输入统计与 CPU 恢复 · 尚未训练 H3</small>
 <h2>每题出现五次，只读部分指令能猜中符号吗？</h2>

@@ -1,5 +1,11 @@
 {
   "cycle": {
+    "verb_controls": [
+      12,
+      128,
+      0,
+      4
+    ],
     "glyph_lookup": [
       [
         24,
