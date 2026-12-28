@@ -275,6 +275,51 @@ def sample_sections(data):
 <p>假设已缓存前两档 1,024 题，依次扩量，四路补齐。只计训练编码。精简后的索引在第 961 步开始分叉，不能直接续跑长计划。</p></div></div></details></section>"""
     return background,pool
 
+def plan_comparisons(u):
+    def fmt(v):return f'{v:+d}'.replace('-','−') if v else '0'
+    def val(x):return f'<b class="planval">{x:,}</b>'
+    bands=[]
+    groups=['一位数','两位数','三位数','全部']
+    for j,model in enumerate(['P22e','P20d']):
+        body=''
+        for label,(a,b,c,d) in zip(groups,u['bounds'][4*j:4*j+4],strict=True):
+            lo,hi=a-b,c-d
+            span=f'{fmt(lo)} 至 {fmt(hi)}'
+            style=f'left:{(lo+18)*100/36:.4f}%;width:{(hi-lo)*100/36:.4f}%'
+            body+=f'<div class="scoreband"><span>{label}</span><div role="img" aria-label="{model} {label} {span} 题"><i style="{style}"></i></div><b>{span}</b></div>'
+        bands.append(f'<div><h3>{model} 相对 P19c 的通过题数差</h3>{body}</div>')
+    history=f"""<section id="seed-bounds"><small>历史 H3 输出 · 同模板代码题 · 重新配对</small>
+<h2>每题只看一页，哪个模型答对得更多？</h2>
+<p>P22e 的总分可能高于或低于 P19c。分开看乘数位数，一位数题始终领先，三位数题始终落后。P20d 的总分则始终低于 P19c。</p>
+<div class="cols">{''.join(bands)}</div>
+<p class="note">横线标出最小至最大分差，中线为零，向右表示多答对。36 题按乘数位数各分 12 题。每题从已有四页中选一页，两模型同题同轮，每个计划种子只用一次。各行极值可能来自不同方案，不能直接相加。</p>
+<p>若允许不同题复用种子，P22e 在一位数题上最差会落后 {val(u['reuse_loss'])} 题。图中是可达到的范围，不代表概率或置信区间。没有新增推理。</p></section>"""
+    rates=table(['计法','顺序一致','符号与动词','漏读一位'],[[key,*[f'{v:.3f}%' for v in row]]
+                for key,row in zip(['按次数','按学习率','一阶矩近似'],u['rates'],strict=True)])
+    recipe=f"""<section id="weighted-inputs"><small>P25 · 训练输入统计与 CPU 恢复 · 尚未训练 H3</small>
+<h2>每题出现五次，只读部分指令能猜中符号吗？</h2>
+<div class="cols"><div><p>Aligned 中只看第一个定义的符号和第一个动词，就能确定常数项符号。Mixed 的 16 种条件各出现 60 次。按次数统计，少看一个条件位，最多猜中一半。</p>
+<p>四个位分别表示先定义哪个变量、首个符号、先提及哪个变量和首个动词。每个可见组合都选训练中较常见的符号。“漏读一位”取四种省略方式中的最高值。</p></div>
+<div><h3>Mixed 训练清单</h3>{rates}<p class="note">顺序一致表示先定义的变量也先被提及。后两列只算规则在训练清单上的命中率。学习率与一阶矩无法反映每题的真实梯度贡献。</p></div></div>
+<p>两臂每一步的目标页都相同。采用原梯度裁剪逻辑的 CPU 小模型在第 {val(u['matched'])} 步恢复，剩余更新均与连续运行相同。真实训练和评测仍待验证。</p></section>"""
+    coverage=u['coverage']
+    a,b=u['changed']
+    count,old,new=u['media']
+    def extent(lo,hi):return f'{lo:,}' if lo==hi else f'{lo:,}–{hi:,}'
+    result=table(['题库','不同题数','待编码输入'],[[f'{n:,}',extent(lo,hi),f'{total:,}'] for n,lo,hi,total in coverage])
+    pairs=f"""<section id="step-coverage"><small>CPU 采样器与真实原始视频 · 每步两题</small>
+<h2>同样 1,920 步，拆成两次会重复多少题？</h2>
+<div class="cols"><div><div class="insight"><strong>{extent(a,b)} / {val(coverage[-1][2])}</strong>
+<p>两次各跑 960 步，只改第二次的采样种子，合计读到的不同题数。一次连续跑完可以读到全部 3,840 道不同题。</p></div>
+<p>两次短训都从同一清单的前 2,430 个位置取题。确需独立重复时，可以固定每一步的任务，把第二次换成另一份题单。两次初始化和学习率重启仍会改变实验条件。</p></div>
+<div><h3>只用已有视频，换第二份题单</h3>{result}
+<p class="note">首份种子固定为 42。新题单按 42 至 46 设计，另测 47 至 51。待编码输入包含缓冲区和四路补位。更多不同题面不保证更多不同答案。</p></div></div>
+<p>本地视频按题号去重后共 {val(count)} 条。另在完整 C 档上，合并零散分片并调整读取顺序，开档从 {val(old)} 次降至 {val(new)} 次，训练题序不变。尚未测量实际 GPU 成本。</p></section>"""
+    return history,recipe,pairs
+
+
+seed_bounds,weighted_inputs,step_coverage=plan_comparisons(m['schedules'])
+
 def input_diversity(data):
     def num(x):return f'<b class="auditnum">{x:,}</b>'
     legend=['首次见到该答案','新题面，旧答案','重复题面']
@@ -383,10 +428,11 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 .pairhist{{min-width:0}}.pairhist>div{{display:flex;height:18px;border-radius:4px;overflow:hidden;margin:6px 0}}.pairhist p{{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:13px;margin:6px 0}}.pairhist span::before{{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}}.pairhist i:first-child,.pairhist span:first-child::before{{background:#16756a}}.pairhist i:nth-child(2),.pairhist span:nth-child(2)::before{{background:#d59a3d}}.pairhist i:last-child,.pairhist span:last-child::before{{background:#677b99}}
 .finding{{color:#173c87}}.reach{{display:grid;grid-template-columns:3.5em minmax(0,1fr) 7em;gap:10px;align-items:center;margin:12px 0;font-size:14px}}.reach b{{text-align:right}}.reach>div{{display:flex;overflow:hidden;height:14px;border-radius:3px}}.reachkey{{display:flex;flex-wrap:wrap;gap:6px 17px;color:#425b78;font-size:14px}}.reachkey span::before{{display:inline-block;content:"";width:11px;height:11px;border-radius:2px;margin-right:5px}}.reach i:first-child,.reachkey span:first-child::before{{background:#2355cb}}.reach i:nth-child(2),.reachkey span:nth-child(2)::before{{background:#08796c}}.reach i:last-child,.reachkey span:last-child::before{{background:#dae3ef}}@media(max-width:480px){{.reach{{font-size:12px;gap:5px}}}}
 .answerkey{{display:flex;flex-wrap:wrap;gap:4px 14px;color:#435c77;font-size:13px;margin:12px 0 17px}}.answerkey span:before{{display:inline-block;content:"";width:10px;height:10px;border-radius:2px;margin-right:5px}}.answerbar{{display:grid;grid-template-columns:5.1em minmax(0,1fr) 3.2em;align-items:center;gap:12px;margin:14px 0;font-size:14px}}.answerbar>div{{display:flex;border-radius:3px;height:15px;overflow:hidden}}.answerbar b{{text-align:right}}.answerbar i:first-child,.answerkey span:first-child:before{{background:#0c7467}}.answerbar i:nth-child(2),.answerkey span:nth-child(2):before{{background:#d89931}}.answerbar i:last-child,.answerkey span:last-child:before{{background:#c8d5e5}}.auditnum{{color:#173c87}}@media(max-width:480px){{.answerbar{{font-size:13px;gap:6px}}}}
+.scoreband{{display:grid;grid-template-columns:3.5em minmax(0,1fr) 6.7em;gap:10px;align-items:center;margin:13px 0;font-size:14px;font-variant-numeric:tabular-nums}}.scoreband>b{{text-align:right}}.scoreband>div{{height:16px;position:relative;border-radius:3px;background:#f0f4f9}}.scoreband i{{position:absolute;top:3px;height:10px;border-radius:3px;background:#295eaf}}.scoreband>div:after{{content:"";position:absolute;left:50%;width:1px;background:#273950;height:100%}}.scoreband:last-child i{{background:#137466}}.planval{{color:inherit}}@media(max-width:440px){{.scoreband{{font-size:12px;gap:5px}}}}
 </style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#sign">换号结果</a><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#latency">读取耗时</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
 <header><span class="tag">研究进度　/　{stamp} 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 {sum(totals)} 对题中，只有 {right} 对两题都正确。{valid} 对题的两页都能读出合法候选程序，其中 {repeated} 对仍在计算同一个函数。</p>
-<div class="jump"><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
+<div class="jump"><a href="#seed-bounds">代码题分差 ↓</a><a href="#step-coverage">拆分步数 ↓</a><a href="#weighted-inputs">指令线索 ↓</a><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
 <section id="sign"><small>历史 H3 · P24 主集 · 12 组数字 × 4 次采样 × 3 个模型</small><h2>每一格是一对加减题</h2>
 <div class="legend">{legend}</div><div class="pairgrid">{maps}</div>
 <p>每个模型有 48 对，按结果归类排列。同式复用按函数系数相同统计。合法候选要求能读出一次函数、乘数与常数绝对值正确，并含结束标记。缺合法候选表示至少一页未满足这些条件。只看首次采样，{sum(m['first_signs'][:3])} 对双页合法的候选中有 {m['first_signs'][0]} 对复用了同一函数。</p>
@@ -411,6 +457,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p class="note">先看两臂共用的题，再分别报告各自独有的题。直接比较全部反转对的平均表现，还会混入数字组和题目构成的差异。开发评测仍使用同一套 64 对题。</p>
 <details class="context"><summary>遮住变量名后，还能靠题面查表答对多少题？</summary>
 <p>按剩余像素完全相同的题面分组，每组只给一个答案，选组内出现最多的参考答案。遮掉两行变量名后，Aligned 仍可全部查对，Mixed 和开发集最多查对一半。这个上限允许记住本批次的全部标签，不能衡量新题泛化。</p>{mask_rows}</details></section>
+{weighted_inputs}
 <section id="p22"><small>历史 H3 · 五项开发评测 · 已复核 288 张生成图</small><h2>代码题答对更多，其他任务也进步了吗？</h2><p>在相同的 12 道代码开发题上，P22e 首次采样答对 {run_e['first'][0]} 道，P22c 答对 {run_c['first'][0]} 道。复制题相差一道，加法、迷宫和场景都没有通过。</p>
 <div class="cols"><div><div class="compare key"><span>任务</span><span class="c">P22c</span><span class="e">P22e</span></div>{paired}</div>
 <div class="insight"><strong>12 道代码题都有改善</strong>
@@ -422,6 +469,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p>代码使用 P17，每题四次。其余任务来自多任务开发集，每题两次。表中 48 页均为代码输出。语法、数字顺序和一次函数解析分别统计，语义判分还要求结束标记。</p></details></section>
 {repeat_html}
 {blank_html}
+{seed_bounds}
 <section id="seed"><small>历史 H3 · 多任务开发集 · 已复核 {m['regraded_pages']:,} 张原图</small><h2>换题和换噪声，哪一种更影响答案？</h2>
 <p>P21b 在不同迷宫使用相同种子时，{maze_same} 次比较写出了相同路径。把同一批输出交叉配对，种子不同的比较中有 {maze_cross} 次相同。</p>
 <p>横条越短，两张生成页的字形和位置越接近。0 表示前景完全相同，1 表示完全不重叠。每项任务 12 道题，各生成 4 次。通过页数按任务判分器统计。</p>
@@ -473,6 +521,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <details class="context"><summary>查看各档函数数和三类题目的构成</summary>{combinations}
 <p>例如，乘数曾用作乘数，加数也曾用作加数，即使它们出现在两道不同训练题中，也计入“各自同位见过”。其余组合包括只出现一个整数和只在其他位置出现等情况。这些比例不衡量答题准确率。</p></details></section>
 {pool_html}
+{step_coverage}
 {answer_count}
 {input_order}
 <section id="compact"><small>C 档 · CPU 四进程回放 · 固定种子 42 和批量 2</small>
