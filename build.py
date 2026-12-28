@@ -63,6 +63,7 @@ def seed_comparison():
 maze_same,maze_cross=map(ratio,m['maze_seed_exact'])
 reuse_same,reuse_cross=map(ratio,m['response_reuse'])
 steps,loss_match,grad_match,first_change=m['repeated_steps']
+combinations_count,same_totals,different_steps,joint,distinct=m['cycle']['clip_pairs']
 repeat_pairs,kept_steps,clipped_steps,zero_clips=m['cycle']['clipping']
 run_c,run_e=m['p22']['models']
 task_names=['代码','复制','加法','迷宫','场景']
@@ -622,6 +623,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <section><small>历史 H3 · P21b 断点复核</small><h2>恢复后题序一致，更新也相同吗？</h2>
 <p>从第 240 步继续的两段记录中，{steps} 步输入顺序和学习率全部匹配。主进程局部损失有 {loss_match} 步完全一致，梯度范数有 {grad_match} 步完全一致，首次差异出现在第 {first_change} 步。现有记录不足以定位原因。</p>
 <p id="clipping">合看 P21b 和 P22c 的 {repeat_pairs} 对重跑步，前后两次梯度范数均未触发裁剪。可排除这些步跨过裁剪门槛的解释，仍无法确定差异来源。按历史配方和记录的范数推算，16 份训练日志保留的 {kept_steps:,} 步中有 {clipped_steps} 步触发裁剪，其中 {zero_clips} 步学习率为零。</p>
+<p id="clip-pairs">把 16 份日志两两配对，每对只比较共同步号。{combinations_count} 对中有 {same_totals} 对的裁剪次数相同，其中 {different_steps} 对的触发步号不同。两边同时触发的 {joint} 个配对步中，有 {distinct} 个在两路输入中找不到共同题号。各对共用日志，不能当作独立重复。</p>
 <p>已用 CPU 小模型验证跨预热边界的恢复和异常检测。真实四卡短训尚未提交。离线演练覆盖 {trials} 个提交场景，重复调用均未触发第二次模拟提交。其中 {recovered} 次在丢失最终回复后，通过核对远端回执副本恢复了模拟作业号。</p><p class="note" id="route-check">另测 {route_total} 个传输审查场景，其中 {route_before} 个在模拟发送前停止。所有外部命令均被拦截，没有提交真实作业。</p></section>
 <section id="stage-a"><small>Stage A · 本地数据检查 · 待训练</small><h2>首档 256 题，实际会读到哪些样本？</h2>
 <div class="cols"><div>{stage}</div><div><p>训练视频 {a['frames']:,} 帧，另有 {a['dev']} 段仅含题面的开发视频，共 {a['dev_frames']:,} 帧。已核对媒体解码，尚未运行模型预编码。</p>
