@@ -211,6 +211,7 @@ cost_html=f"""<section id="unit-cost"><small>历史 H3 · 四卡作业 · 含重
 <h2>每千题用了多少 GPU 小时？</h2>
 <div class="cols"><div>{unit_cost_table}</div><div><p>同一批 {trial(cost_runs)} 个训练实验、{trial(cost_attempts)} 次资源分配，合计 {trial(f'{cost_h:.3f}')} GPU 小时。只统计完成的作业会漏掉 {trial(f'{cost_extra:.3f}')} GPU 小时。部分中断前的更新保留了下来。</p></div></div>
 <p class="note">保留题次按最终训练进度计算，重复学习同一道题会再次计入。各实验内去重时，同一题在一个实验里只计一次，跨实验分别计数。两行都包含作业内评测，不含独立编码和单独评测作业。这批分配已计入历史总额。</p></section>"""
+saved_keys,saved_full,saved_resume,saved_valid=m['cycle']['saved_state']
 state_before,state_after,state_valid=m['cycle']['smoke_state']
 route_total,route_before=diag['reviewed_route']
 up=diag['sign_up']
@@ -681,6 +682,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p id="clipping">合看 P21b 和 P22c 的 {repeat_pairs} 对重跑步，前后两次梯度范数均未触发裁剪。可排除这些步跨过裁剪门槛的解释，仍无法确定差异来源。按历史配方和记录的范数推算，16 份训练日志保留的 {kept_steps:,} 步中有 {clipped_steps} 步触发裁剪，其中 {zero_clips} 步学习率为零。</p>
 <p id="clip-pairs">把 16 份日志两两配对，每对只比较共同步号。{combinations_count} 对中有 {same_totals} 对的裁剪次数相同，其中 {different_steps} 对的触发步号不同。两边同时触发的 {joint} 个配对步中，有 {distinct} 个在两路输入中找不到共同题号。各对共用日志，不能当作独立重复。</p>
 <p id="smoke-state">CPU 恢复对照中，连续训练八步与从第六步恢复后再训练两步的结果一致。只改动断点摘要中的计数或类型，旧验证器仍接受了 {state_before} 份错误报告。加入梯度记录和保存状态的交叉检查后，拒绝了其中 {state_after} 份。另有 {state_valid} 组部分参数未收到梯度的正常对照均通过。这里没有使用 H3 权重。</p>
+<p id="saved-state">另按正式配方合成两份训练归档。现在会核对 {saved_keys} 个适配器张量，并检查第 240 步到第 480 步之间的优化器计数。模拟连续训练时拦下 {saved_full} 份错误摘要，模拟中途恢复时拦下 {saved_resume} 份，后者多测了两种恢复入口错误。两种情形各有 {saved_valid} 份正常对照通过。未执行正式训练。</p>
 <p>真实四卡短训尚未提交。离线演练覆盖 {trials} 个提交场景，重复调用均未触发第二次模拟提交。其中 {recovered} 次在丢失最终回复后，通过核对远端回执副本恢复了模拟作业号。</p><p class="note" id="route-check">另测 {route_total} 个传输审查场景，其中 {route_before} 个在模拟发送前停止。所有外部命令均被拦截，没有提交真实作业。</p></section>
 <section id="stage-a"><small>Stage A · 本地数据检查 · 待训练</small><h2>首档 256 题，实际会读到哪些样本？</h2>
 <div class="cols"><div>{stage}</div><div><p>训练视频 {a['frames']:,} 帧，另有 {a['dev']} 段仅含题面的开发视频，共 {a['dev_frames']:,} 帧。已核对媒体解码，尚未运行模型预编码。</p>
