@@ -63,6 +63,9 @@ def seed_comparison():
 maze_same,maze_cross=map(ratio,m['maze_seed_exact'])
 reuse_same,reuse_cross=map(ratio,m['response_reuse'])
 steps,loss_match,grad_match,first_change=m['repeated_steps']
+glyph_table=table(['查表来源','图块组合数','两处命中','仅第一处','仅第二处','首帧两处'],
+                  [[name,row[0],*[f'{v}/128' for v in row[1:]]] for name,row in
+                   zip(('Aligned','Mixed'),m['cycle']['glyph_lookup'],strict=True)])
 condition_labels=['赋值变量顺序','首个值的符号','指令变量顺序','动词顺序']
 condition_table=table(['变化条件','Aligned 训练对','Mixed 训练对','Aligned 覆盖','Mixed 覆盖'],
                       [[label,a,b,f'{c}/64',f'{d}/64'] for label,(a,b,c,d) in
@@ -604,6 +607,12 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 {condition_table}
 <p>每臂的 192 道训练题可组成 192 个单条件反转对，同一道题可参与多对。Aligned 集中在两种变化上，每种只覆盖一半开发对。Mixed 把题对均分到四种变化上，每个开发对都能在两组训练数字中找到相同结构。四行共用 128 道开发题。</p>
 <p class="note">合成评分对照中，三条规则分别忽略前三个条件之一。只换动词时，每条规则都有 32 对两题全对，另 32 对两题全反。单独改变被忽略的条件时，64 对都给出相同答案。主指标仍是每组 16 题全对率按六个数字块等权平均。</p></section>
+<section id="glyph-lookup"><small>P25 · CPU 字形查表 · 只猜正负号 · 无 H3 预测</small>
+<h2>不读数字，能猜对多少个符号？</h2>
+<p>从训练题中截取定义行的变量名和正负号、指令行的变量名和动词，记录对应答案的正负号。对每道开发题，按相同位置的像素绝对差之和找最近的训练图块组合。表中各项命中数都以同一批 128 页为分母。</p>
+{glyph_table}
+<p>Mixed 训练题提供 48 种图块组合。两处都看时，开发题的两个动词合起来更接近同义的训练动词组合，查表命中全部符号。只看第一处或第二处时，都只命中一半。用视频首帧复核两处，逐页结果不变。</p>
+<p class="note">这个方法预先知道文字所在位置，既不识别数字，也不生成函数。符号全对仍可能来自字形相似，无法据此判断模型是否理解了指令。</p></section>
 {weighted_inputs}
 {input_windows(m["cycle"]["windows"])}
 <section id="p22"><small>历史 H3 · 五项开发评测 · 已复核 288 张生成图</small><h2>代码题答对更多，其他任务也进步了吗？</h2><p>在相同的 12 道代码开发题上，P22e 首次采样答对 {run_e['first'][0]} 道，P22c 答对 {run_c['first'][0]} 道。复制题相差一道，加法、迷宫和场景都没有通过。</p>

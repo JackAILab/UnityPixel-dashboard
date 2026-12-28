@@ -48,7 +48,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 .winbar span{margin-bottom:10px}.winbar i{width:72%;background:#6e92ec;border-radius:3px 3px 0 0}.winbar:hover i{background:#3157bb}
 .passrow{display:flex;gap:6px;flex-wrap:wrap}.passcount{color:#066755;padding:5px 8px;border-radius:6px;background:#e5f5ef;font-size:14px;font-variant-numeric:tabular-nums}
 </style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#sign">换号结果</a><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#latency">读取耗时</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
-<header><span class="tag">研究进度　/　2026-12-28 23:26 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
+<header><span class="tag">研究进度　/　2026-12-29 00:27 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 144 对题中，只有 1 对两题都正确。125 对题的两页都能读出合法候选程序，其中 123 对仍在计算同一个函数。</p>
 <div class="jump"><a href="#pass-trends">逐题损失 ↓</a><a href="#input-windows">训练窗口 ↓</a><a href="#memory">训练显存 ↓</a><a href="#movements">损失升降 ↓</a><a href="#file-cost">开档实测 ↓</a><a href="#seed-bounds">代码题分差 ↓</a><a href="#step-coverage">拆分步数 ↓</a><a href="#weighted-inputs">指令线索 ↓</a><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
 <section id="sign"><small>历史 H3 · P24 主集 · 12 组数字 × 4 次采样 × 3 个模型</small><h2>每一格是一对加减题</h2>
@@ -116,6 +116,12 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 <div class="scroll"><table><thead><tr><th>变化条件</th><th>Aligned 训练对</th><th>Mixed 训练对</th><th>Aligned 覆盖</th><th>Mixed 覆盖</th></tr></thead><tbody><tr><td>赋值变量顺序</td><td>0</td><td>48</td><td>0/64</td><td>64/64</td></tr><tr><td>首个值的符号</td><td>96</td><td>48</td><td>32/64</td><td>64/64</td></tr><tr><td>指令变量顺序</td><td>0</td><td>48</td><td>0/64</td><td>64/64</td></tr><tr><td>动词顺序</td><td>96</td><td>48</td><td>32/64</td><td>64/64</td></tr></tbody></table></div>
 <p>每臂的 192 道训练题可组成 192 个单条件反转对，同一道题可参与多对。Aligned 集中在两种变化上，每种只覆盖一半开发对。Mixed 把题对均分到四种变化上，每个开发对都能在两组训练数字中找到相同结构。四行共用 128 道开发题。</p>
 <p class="note">合成评分对照中，三条规则分别忽略前三个条件之一。只换动词时，每条规则都有 32 对两题全对，另 32 对两题全反。单独改变被忽略的条件时，64 对都给出相同答案。主指标仍是每组 16 题全对率按六个数字块等权平均。</p></section>
+<section id="glyph-lookup"><small>P25 · CPU 字形查表 · 只猜正负号 · 无 H3 预测</small>
+<h2>不读数字，能猜对多少个符号？</h2>
+<p>从训练题中截取定义行的变量名和正负号、指令行的变量名和动词，记录对应答案的正负号。对每道开发题，按相同位置的像素绝对差之和找最近的训练图块组合。表中各项命中数都以同一批 128 页为分母。</p>
+<div class="scroll"><table><thead><tr><th>查表来源</th><th>图块组合数</th><th>两处命中</th><th>仅第一处</th><th>仅第二处</th><th>首帧两处</th></tr></thead><tbody><tr><td>Aligned</td><td>24</td><td>64/128</td><td>64/128</td><td>64/128</td><td>64/128</td></tr><tr><td>Mixed</td><td>48</td><td>128/128</td><td>64/128</td><td>64/128</td><td>128/128</td></tr></tbody></table></div>
+<p>Mixed 训练题提供 48 种图块组合。两处都看时，开发题的两个动词合起来更接近同义的训练动词组合，查表命中全部符号。只看第一处或第二处时，都只命中一半。用视频首帧复核两处，逐页结果不变。</p>
+<p class="note">这个方法预先知道文字所在位置，既不识别数字，也不生成函数。符号全对仍可能来自字形相似，无法据此判断模型是否理解了指令。</p></section>
 <section id="weighted-inputs"><small>P25 · 训练输入统计与 CPU 恢复 · 尚未训练 H3</small>
 <h2>每题出现五次，只读部分指令能猜中符号吗？</h2>
 <div class="cols"><div><p>Aligned 中只看第一个定义的符号和第一个动词，就能确定常数项符号。Mixed 的 16 种条件各出现 60 次。按次数统计，少看一个条件位，最多猜中一半。</p>
