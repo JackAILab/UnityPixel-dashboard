@@ -66,6 +66,7 @@ steps,loss_match,grad_match,first_change=m['repeated_steps']
 word_count,drop_hits,toss_hits,toss_groups=m['cycle']['verb_controls']
 line_edits,line_errors,line_keys,line_hits=m['cycle']['line_order']
 verb_hits,unchanged_pairs,wrong_number,ties,edits,restored=m['cycle']['spacing']
+uq_pass,uq_both,uq_out,uq_tie,uq_sets,uq_rgb,uq_pairs=m['cycle']['unequal']
 copy_table=table(['动词','Aligned 通过','Mixed 通过','Mixed 像素全同','Mixed 两题全对','Mixed 主分数'],
                  [[name,f'{a}/128',f'{b}/128',f'{rgb}/128',f'{pairs}/64',f'{score:.0%}']
                   for name,(a,b,rgb,pairs,score) in zip(('原题 pick / omit','改写 pick / drop','改写 pick / toss'),
@@ -636,6 +637,8 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p>第一行使用原开发题，后两行只改动词，沿用原答案。每对含两道指令相反的题。主分数先检查每组 16 页是否全对，再按六个区块等权平均。三行共用同一批题，不能合并计数。</p>
 <p>另用原题测试空格位置。只在第二个动词前多加一个空格，按固定坐标拼接的 Mixed 仍通过 {verb_hits}/128 页，但 {unchanged_pairs}/64 对相反指令都给出相同函数。只在乘数前加空格，{wrong_number} 页拼出的函数都能解析，但都不符合题意。只在 Set 后加空格，{ties} 页都因两种模板同距而拒答。先把连续空白图块合成一个，{edits} 种加空格的组合均恢复到 {restored}/128 页逐像素全同。仅改变间距仍无法排除复制。</p>
 <p>把乘法说明和变量定义整行对调，按固定坐标拼出的 {line_errors} 页都有停止标记，却都无法解析成函数。训练题每行的空白格分布各不相同。按这 {line_keys} 种分布把句子移回原位后，Mixed 在 {line_edits} 种新行序中都能逐像素还原 {line_hits}/128 页答案。改变行序也无法单独检验模型是否理解了指令。</p>
+<p>原题里，两个变量的绝对值相同。另做四套合成题，让两个数的绝对值不同，并交换它们的摆放位置。用 Mixed 图块固定抄第一处或第二处的数字时，两套异号题各通过 {uq_pass}/128 页，反转双对均为 {uq_both}/64。另 {uq_out} 页把数字和另一处的符号拼到了一起。两套同号题都因正负模板同距而拒答 {uq_tie}/128 页。</p>
+<p>改用训练图中与答案符号相同的变量位置作标签，按变量名和动词图块查位置，再把该处符号和数字一起复制。Mixed 查表在 {uq_sets} 套改题中每套都逐像素答对 {uq_rgb}/128 页，反转双对 {uq_pairs}/64。这个对照能排除固定抄某一处数字的做法，仍无法证明模型理解了动词。</p>
 <p class="note">原题上，Mixed 拼出的 128 页与标准答案逐像素相同。保留模板但不复制数字，或复制数字却交换正负模板，均为 0 页通过。这说明固定版式下的满分不足以证明理解了指令。这个事后设计的对照无法说明 H3 会采用哪种方法。</p></section>
 {weighted_inputs}
 {input_windows(m["cycle"]["windows"])}
