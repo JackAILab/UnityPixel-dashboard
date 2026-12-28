@@ -64,6 +64,7 @@ maze_same,maze_cross=map(ratio,m['maze_seed_exact'])
 reuse_same,reuse_cross=map(ratio,m['response_reuse'])
 steps,loss_match,grad_match,first_change=m['repeated_steps']
 word_count,drop_hits,toss_hits,toss_groups=m['cycle']['verb_controls']
+line_edits,line_errors,line_keys,line_hits=m['cycle']['line_order']
 verb_hits,unchanged_pairs,wrong_number,ties,edits,restored=m['cycle']['spacing']
 copy_table=table(['动词','Aligned 通过','Mixed 通过','Mixed 像素全同','Mixed 两题全对','Mixed 主分数'],
                  [[name,f'{a}/128',f'{b}/128',f'{rgb}/128',f'{pairs}/64',f'{score:.0%}']
@@ -626,6 +627,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 {copy_table}
 <p>第一行使用原开发题，后两行只改动词，沿用原答案。每对含两道指令相反的题。主分数先检查每组 16 页是否全对，再按六个区块等权平均。三行共用同一批题，不能合并计数。</p>
 <p>另用原题测试空格位置。只在第二个动词前多加一个空格，按固定坐标拼接的 Mixed 仍通过 {verb_hits}/128 页，但 {unchanged_pairs}/64 对相反指令都给出相同函数。只在乘数前加空格，{wrong_number} 页拼出的函数都能解析，但都不符合题意。只在 Set 后加空格，{ties} 页都因两种模板同距而拒答。先把连续空白图块合成一个，{edits} 种加空格的组合均恢复到 {restored}/128 页逐像素全同。仅改变间距仍无法排除复制。</p>
+<p>把乘法说明和变量定义整行对调，按固定坐标拼出的 {line_errors} 页都有停止标记，却都无法解析成函数。训练题每行的空白格分布各不相同。按这 {line_keys} 种分布把句子移回原位后，Mixed 在 {line_edits} 种新行序中都能逐像素还原 {line_hits}/128 页答案。改变行序也无法单独检验模型是否理解了指令。</p>
 <p class="note">原题上，Mixed 拼出的 128 页与标准答案逐像素相同。保留模板但不复制数字，或复制数字却交换正负模板，均为 0 页通过。这说明固定版式下的满分不足以证明理解了指令。这个事后设计的对照无法说明 H3 会采用哪种方法。</p></section>
 {weighted_inputs}
 {input_windows(m["cycle"]["windows"])}
