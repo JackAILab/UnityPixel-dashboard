@@ -275,6 +275,42 @@ def sample_sections(data):
 <p>假设已缓存前两档 1,024 题，依次扩量，四路补齐。只计训练编码。精简后的索引在第 961 步开始分叉，不能直接续跑长计划。</p></div></div></details></section>"""
     return background,pool
 
+def recent_sections(data):
+    def val(x):return f'<b class="recentnum">{x:,}</b>'
+    rows=[]
+    for name,(total,same,high) in zip(['全部','去掉前 240 步','双步内无同题'],data['agreement'],strict=True):
+        rows.append([name,f'{same}/{total}',f'{100*same/total:.2f}%',f'{high:.2f}%'])
+    movement=table(['首路视频损失','同向步对','同向率','错位最高'],rows)
+    history=f"""<section id="movements"><small>历史 H3 · P19c 与 P20d · 首路视频损失</small>
+<h2>读到不同题，损失也会一起升降吗？</h2>
+<div class="cols"><div>{movement}
+<p class="note">每 60 步内，将第二份日志的双步对循环错开 1 至 29 个位置。错位列取 29 个同向率中的最高值，各次按保留的步对数计算。</p></div>
+<div><p>两次训练的前 720 步，只有 {val(data['common'])} 步的首路题号相同。把第 1、2 步分为一对，第 3、4 步分为下一对，比较两份日志的损失升降方向。排除双步内有共同题号的情况后，仍有超过四分之三同向。</p>
+<p class="note">这不能确定波动原因，也不能说明哪一组模型效果更好。P25 将分别核对输入和训练噪声。</p></div></div>
+<h3>P25 · CPU 合成输入对照</h3>
+<p>在同样的随机状态下，直接生成短噪声与先生成全长噪声再截短，在 {val(data['changes'])} 次对照中的音视频噪声和扩散时刻都不同。保留原抽样顺序。尚未用 H3 权重训练。</p></section>"""
+    videos,frames,needed,cold,warm=data['inputs']
+    packing=[]
+    exercise=[]
+    for label,row in zip(['原视频顺序','题单位置','种子 42 顺序'],data['opens'],strict=True):
+        *raw,s42,s47,s56,mean=row
+        packing.append([label,*[f'{x:,}' for x in raw],*['—']*(3-len(raw))])
+        exercise.append([label,f'{s42:,}',f'{s47:,}',f'{s56:,}',f'{mean:,.1f}'])
+    before=table(['排片方式','2','64','256'],packing)
+    after=table(['排片方式','42','47','56','模拟均值'],exercise)
+    reads=f"""<section id="file-cost"><small>本地 CPU · 四档各 1,920 步 · 没有新增 GPU 训练</small>
+<h2>同一批题，换个顺序能少开多少文件？</h2>
+<p>已解码的训练视频去重后有 {val(videos)} 段，共 {val(frames)} 帧。四档连续计划需要 {val(needed)} 道不同题。计入四路补位，逐档复用可将待编码输入从 {val(cold)} 条减至 {val(warm)} 条。</p>
+<div class="cols"><div><h3>准备输入 · 真实视频</h3>{before}
+<p class="note">列名为每个读取器可同时打开的文件数。表内是四档累计打开原始 tar 的次数。横线表示没有复测。按原视频顺序读最省开档。</p></div>
+<div><h3>模拟训练读取 · 小型标记文件</h3>{after}
+<p class="note">前三列用三个采样种子实测，每路最多打开 64 个文件。末列是种子 47 至 56 的模拟均值。只按种子 42 排片，换种子后优势缩小。</p></div></div>
+<p>各组训练题序相同，改变的是每个文件里放哪些题。两边文件大小和存储位置可能不同，开档次数不能直接换算成训练速度。尚未验证真实潜变量缓存。</p></section>"""
+    return history,reads
+
+
+history_moves,reading_cost=recent_sections(m['cycle'])
+
 def plan_comparisons(u):
     def fmt(v):return f'{v:+d}'.replace('-','−') if v else '0'
     def val(x):return f'<b class="planval">{x:,}</b>'
@@ -314,7 +350,7 @@ def plan_comparisons(u):
 <p>两次短训都从同一清单的前 2,430 个位置取题。确需独立重复时，可以固定每一步的任务，把第二次换成另一份题单。两次初始化和学习率重启仍会改变实验条件。</p></div>
 <div><h3>只用已有视频，换第二份题单</h3>{result}
 <p class="note">首份种子固定为 42。新题单按 42 至 46 设计，另测 47 至 51。待编码输入包含缓冲区和四路补位。更多不同题面不保证更多不同答案。</p></div></div>
-<p>本地视频按题号去重后共 {val(count)} 条。另在完整 C 档上，合并零散分片并调整读取顺序，开档从 {val(old)} 次降至 {val(new)} 次，训练题序不变。尚未测量实际 GPU 成本。</p></section>"""
+<p>补充连续计划的输入前，本地视频按题号去重后共 {val(count)} 条。另在完整 C 档上，合并零散分片并调整读取顺序，开档从 {val(old)} 次降至 {val(new)} 次，训练题序不变。尚未测量实际 GPU 成本。</p></section>"""
     return history,recipe,pairs
 
 
@@ -432,7 +468,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 </style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#sign">换号结果</a><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#latency">读取耗时</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
 <header><span class="tag">研究进度　/　{stamp} 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 {sum(totals)} 对题中，只有 {right} 对两题都正确。{valid} 对题的两页都能读出合法候选程序，其中 {repeated} 对仍在计算同一个函数。</p>
-<div class="jump"><a href="#seed-bounds">代码题分差 ↓</a><a href="#step-coverage">拆分步数 ↓</a><a href="#weighted-inputs">指令线索 ↓</a><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
+<div class="jump"><a href="#movements">损失升降 ↓</a><a href="#file-cost">开档实测 ↓</a><a href="#seed-bounds">代码题分差 ↓</a><a href="#step-coverage">拆分步数 ↓</a><a href="#weighted-inputs">指令线索 ↓</a><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
 <section id="sign"><small>历史 H3 · P24 主集 · 12 组数字 × 4 次采样 × 3 个模型</small><h2>每一格是一对加减题</h2>
 <div class="legend">{legend}</div><div class="pairgrid">{maps}</div>
 <p>每个模型有 48 对，按结果归类排列。同式复用按函数系数相同统计。合法候选要求能读出一次函数、乘数与常数绝对值正确，并含结束标记。缺合法候选表示至少一页未满足这些条件。只看首次采样，{sum(m['first_signs'][:3])} 对双页合法的候选中有 {m['first_signs'][0]} 对复用了同一函数。</p>
@@ -489,6 +525,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <article id="scale-curve"><small>历史训练 · P19 系列</small><h2>训练题数与 P17 首采正确率</h2>
 {curve([(n,a/b*100) for n,s,a,b in m['p17_scale']],100,'%','训练题数与开发集首采正确率','#067766')}
 <p>各点的训练步数、位数分层不同。此图描述历史观测，无法据此拟合受控的规模定律。</p><details><summary>展开样本量和步数</summary>{p17}</details></article></div>
+{history_moves}
 {loss_section}
 {cost_html}
 <section id="latency"><small>历史 H3 · {lat['models']} 次实验 · 四卡训练事件</small>
@@ -522,6 +559,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p>例如，乘数曾用作乘数，加数也曾用作加数，即使它们出现在两道不同训练题中，也计入“各自同位见过”。其余组合包括只出现一个整数和只在其他位置出现等情况。这些比例不衡量答题准确率。</p></details></section>
 {pool_html}
 {step_coverage}
+{reading_cost}
 {answer_count}
 {input_order}
 <section id="compact"><small>C 档 · CPU 四进程回放 · 固定种子 42 和批量 2</small>
