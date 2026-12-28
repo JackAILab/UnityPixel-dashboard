@@ -64,6 +64,10 @@ maze_same,maze_cross=map(ratio,m['maze_seed_exact'])
 reuse_same,reuse_cross=map(ratio,m['response_reuse'])
 steps,loss_match,grad_match,first_change=m['repeated_steps']
 word_count,drop_hits,toss_hits,toss_groups=m['cycle']['verb_controls']
+copy_table=table(['动词','Aligned 通过','Mixed 通过','Mixed 像素全同','Mixed 两题全对','Mixed 主分数'],
+                 [[name,f'{a}/128',f'{b}/128',f'{rgb}/128',f'{pairs}/64',f'{score:.0%}']
+                  for name,(a,b,rgb,pairs,score) in zip(('原题 pick / omit','改写 pick / drop','改写 pick / toss'),
+                                                       m['cycle']['pixel_copy'],strict=True)])
 glyph_table=table(['查表来源','图块组合数','两处命中','仅第一处','仅第二处','首帧两处'],
                   [[name,row[0],*[f'{v}/128' for v in row[1:]]] for name,row in
                    zip(('Aligned','Mixed'),m['cycle']['glyph_lookup'],strict=True)])
@@ -615,6 +619,12 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p>Mixed 训练题提供 48 种图块组合。两处都看时，开发题的两个动词合起来更接近同义的训练动词组合，查表命中全部符号。只看第一处或第二处时，都只命中一半。用视频首帧复核两处，逐页结果不变。</p>
 <p>另做 {word_count} 组等长动词对照，沿用相同数字和答案。用 Mixed 图块查表，pick / drop 命中 {drop_hits}/128 个符号，只把 drop 换成 toss 就变成 {toss_hits}/128。包含 toss 的 {toss_groups} 组都出现这种反转。这里把两个词都解释为舍弃，toss 更口语化。新题仅用于诊断，不计入原评分。</p>
 <p class="note">这个方法预先知道文字所在位置，既不识别数字，也不生成函数。符号全对仍可能来自字形相似，无法据此判断模型是否理解了指令。</p></section>
+<section id="pixel-copy"><small>P25 · CPU 图块拼接对照 · 无 H3 预测</small>
+<h2>只挑模板、复制数字，能通过整套评分吗？</h2>
+<p>两套训练包各有 192 对题图和答案图。在固定版式中，逐格比对所有训练图，找到答案里可以从题面原样复制的六个数字位置。再按上面的字形距离选一张训练答案图，换上这六格。全部图拼好后，才用原评分程序识别文字、检查函数和停止标记。</p>
+{copy_table}
+<p>第一行使用原开发题，后两行只改动词，沿用原答案。每对含两道指令相反的题。主分数先检查每组 16 页是否全对，再按六个区块等权平均。三行共用同一批题，不能合并计数。</p>
+<p class="note">原题上，Mixed 拼出的 128 页与标准答案逐像素相同。保留模板但不复制数字，或复制数字却交换正负模板，均为 0 页通过。这说明固定版式下的满分不足以证明理解了指令。这个事后设计的对照无法说明 H3 会采用哪种方法。</p></section>
 {weighted_inputs}
 {input_windows(m["cycle"]["windows"])}
 <section id="p22"><small>历史 H3 · 五项开发评测 · 已复核 288 张生成图</small><h2>代码题答对更多，其他任务也进步了吗？</h2><p>在相同的 12 道代码开发题上，P22e 首次采样答对 {run_e['first'][0]} 道，P22c 答对 {run_c['first'][0]} 道。复制题相差一道，加法、迷宫和场景都没有通过。</p>
