@@ -48,7 +48,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 .winbar span{margin-bottom:10px}.winbar i{width:72%;background:#6e92ec;border-radius:3px 3px 0 0}.winbar:hover i{background:#3157bb}
 .passrow{display:flex;gap:6px;flex-wrap:wrap}.passcount{color:#066755;padding:5px 8px;border-radius:6px;background:#e5f5ef;font-size:14px;font-variant-numeric:tabular-nums}
 </style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#sign">换号结果</a><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#latency">读取耗时</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
-<header><span class="tag">研究进度　/　2026-12-29 01:30 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
+<header><span class="tag">研究进度　/　2026-12-29 01:57 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 144 对题中，只有 1 对两题都正确。125 对题的两页都能读出合法候选程序，其中 123 对仍在计算同一个函数。</p>
 <div class="jump"><a href="#pass-trends">逐题损失 ↓</a><a href="#input-windows">训练窗口 ↓</a><a href="#memory">训练显存 ↓</a><a href="#movements">损失升降 ↓</a><a href="#file-cost">开档实测 ↓</a><a href="#seed-bounds">代码题分差 ↓</a><a href="#step-coverage">拆分步数 ↓</a><a href="#weighted-inputs">指令线索 ↓</a><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
 <section id="sign"><small>历史 H3 · P24 主集 · 12 组数字 × 4 次采样 × 3 个模型</small><h2>每一格是一对加减题</h2>
@@ -128,6 +128,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 <p>两套训练包各有 192 对题图和答案图。在固定版式中，逐格比对所有训练图，找到答案里可以从题面原样复制的六个数字位置。再按上面的字形距离选一张训练答案图，换上这六格。全部图拼好后，才用原评分程序识别文字、检查函数和停止标记。</p>
 <div class="scroll"><table><thead><tr><th>动词</th><th>Aligned 通过</th><th>Mixed 通过</th><th>Mixed 像素全同</th><th>Mixed 两题全对</th><th>Mixed 主分数</th></tr></thead><tbody><tr><td>原题 pick / omit</td><td>64/128</td><td>128/128</td><td>128/128</td><td>64/64</td><td>100%</td></tr><tr><td>改写 pick / drop</td><td>64/128</td><td>128/128</td><td>128/128</td><td>64/64</td><td>100%</td></tr><tr><td>改写 pick / toss</td><td>64/128</td><td>0/128</td><td>0/128</td><td>0/64</td><td>0%</td></tr></tbody></table></div>
 <p>第一行使用原开发题，后两行只改动词，沿用原答案。每对含两道指令相反的题。主分数先检查每组 16 页是否全对，再按六个区块等权平均。三行共用同一批题，不能合并计数。</p>
+<p>另用原题测试空格位置。只在第二个动词前多加一个空格，按固定坐标拼接的 Mixed 仍通过 64/128 页，但 64/64 对相反指令都给出相同函数。只在乘数前加空格，128 页拼出的函数都能解析，但都不符合题意。只在 Set 后加空格，128 页都因两种模板同距而拒答。先把连续空白图块合成一个，7 种加空格的组合均恢复到 128/128 页逐像素全同。仅改变间距仍无法排除复制。</p>
 <p class="note">原题上，Mixed 拼出的 128 页与标准答案逐像素相同。保留模板但不复制数字，或复制数字却交换正负模板，均为 0 页通过。这说明固定版式下的满分不足以证明理解了指令。这个事后设计的对照无法说明 H3 会采用哪种方法。</p></section>
 <section id="weighted-inputs"><small>P25 · 训练输入统计与 CPU 恢复 · 尚未训练 H3</small>
 <h2>每题出现五次，只读部分指令能猜中符号吗？</h2>
