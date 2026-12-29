@@ -270,6 +270,9 @@ same_table=table(["计划题数","计划步数","出现过的答案","三个答�
                  [[f'{n:,}',f'{steps:,}',f'{seen}/120',f'{left}/40']
                   for n,steps,seen,left in m['cycle']['same_sum']])
 cp_q,cp_n,cp_g,cp_a,cp_at,cp_b,cp_bt,cp_c,cp_ct,cp_d,cp_dt=m['cycle']['copy_shift']
+code_overlap_table=table(["套件","两页都出现的情况","同种子","换轮","涉及种子"],
+                         [['P17' if i<3 else 'P23',["语法错误","语法报错行列相同","语法错误且遮去数字后同形"][i%3],
+                           f'{a}/{n}',f'{b}/{m2}',f'{c}/{s2}'] for i,(a,n,b,m2,c,s2) in enumerate(m['cycle']['code_overlap'])])
 code_transfer_table=table(["套件","模型数","页数","同种子","换轮","合并四轮","其他题总体"],
                           [[name,a,n,*[f'{x/10000:.4f}' for x in scores]]
                            for name,(a,n,*scores) in zip(["P17 全部","P17 共有","P23 共有"],m['cycle']['code_transfer'],strict=True)])
@@ -795,6 +798,12 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 {code_transfer_table}
 <p>只比较两套题共有的五个模型时，同种子都略优于换轮，但都不及合并四轮。每次删去一个模型重新计算，删去 P20d 或 P22e 都会使同种子与换轮的排名颠倒。</p>
 <p class="note">在共有的五个模型中，每次只用一个其他模型作参考。每套题的 20 个有方向的组合中，都只有 P20d 与 P22e 互相参考的两个方向能从同种子中获益。保留预定的评测种子，不能据此判定某个种子对所有模型都难。</p></section>
+<section id="code-overlap"><small>历史 H3 · P20d 与 P22e · 事后复核</small>
+<h2>两个模型会在同一处报错吗？</h2>
+<p>固定 P20d 的一页，配上 P22e 用同一种子生成的另外三道题，再把这三题分别换到其他采样轮次。表中分母为全部比较次数。最后一列统计出现该现象的种子数。</p>
+{code_overlap_table}
+<p>P23 两页同时有语法错误的 36 次比较全部集中在三个种子，涉及 24 张不同的生成页。每次两页的解析报错位置相同，与各自答案相比，最先出现差异的位置和字符也相同。但将连续数字换成占位符后，全文相同的只有 3 次。</p>
+<p class="note">逐次删去一个种子，同种子的语法共错率始终高于换轮。事后同时去掉这三个种子，方向就反过来。P17 没有复现这组结果。图像生成和文字识别都可能引入错误，原始评分和评测种子保持不变。</p></section>
 <section id="copy-columns"><small>历史 H3 · 复制题 · 训练曝光与生成结果</small>
 <h2>训练时没在这一列见过的字符，还能抄对吗？</h2>
 <p>五个模型都见过开发题所用的全部字符。按每个模型实际读过的复制训练题区分列位置，14 个字符逐列比较，缺字算错。每个模型回答相同的 12 道题，各采样两次或四次。整页通过还要求正文完整、没有多余字符且带 STOP。</p>
