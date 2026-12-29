@@ -253,6 +253,9 @@ rsv_d,rsv_d_unit,rsv_e,rsv_unit,rsv_gap=m['cycle']['reserve']
 assert rsv_d_unit==0
 refill_size,refill_groups,refill_delta=m['cycle']['refill']
 assert refill_size==rsv_gap and refill_groups==40 and refill_delta==m['cycle']['distance'][0][2]
+codec_draft_table=table(["FFmpeg","量化参数","读回正确","擦框后读空","仍有差异的帧","外扩后仍有差异的帧","跨题最近邻拒答"],
+        [[ver,str(q),f'{a}/64',f'{b}/64',f'{c}/628',f'{e}/628',f'{t}/16']
+         for ver,(q,a,b,c,e,t) in zip(['7.1','7.1','9.0.2','9.0.2'],m['cycle']['codec_draft'],strict=True)])
 carry_table=table(["开发题","无序题数","允许复用","每种条件内不复用","三种条件间也不复用","条件内不复用且无连带进位"],
                   [[label,*map(str,a)] for label,a in zip(["基础进位","同余双生","同和改写","跨档留出题"],m['cycle']['carry'],strict=True)])
 draft_table=table(["开发题","页数","擦空","仅进位","仅列和末位","末位与进位","末位查表实得"],
@@ -780,6 +783,12 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p>将换序题合并后，给每道题分别配上两处进位不变、只翻转个位进位和只翻转十位进位的草稿。供稿题须来自同一题集，答案位数相同，且与原题不同。</p>
 {carry_table}
 <p class="note">表中是三种条件都能配齐的最大题数。每种条件内不复用供稿题时，488 道题中能配齐 318 道。若还要求两种翻转都不改变更高位的进位，能配齐 296 道。</p></section>
+<section id="draft-codec"><small>P26 · 本地 H.264 往返 · 无模型推理</small>
+<h2>擦掉进位字符后，画面还能区分原标记吗？</h2>
+<p>四道题各配四种进位标记和一张空白页。每段视频含一帧题面和 157 帧草稿。读回与擦空统计抽查的 64 帧。另逐帧比较同一题的四种标记，只要擦除后仍有像素不同，就计一次，分母为 4 × 157。</p>
+{codec_draft_table}
+<p>QP 0 沿用当前打包参数，QP 23 是有损压力测试。QP 23 擦框后，模板读为空白，同一道题的画面仍有差异。擦除范围向四周扩大 16 像素后，这批视频的差异消失。</p>
+<p class="note">画面不同能否用来识别标记？追加的最近邻检查只看第一张草稿帧字符框外 16 像素内的亮度，以其他三题为参照。所有样本都出现不同标记并列，无法唯一判断。这项检查不涉及模型潜变量。</p></section>
 <section id="unseen-sums"><small>P26 · 采样回放 · 无新增训练</small>
 <h2>训练规模增加后，哪些题组还能避开已读答案？</h2>
 <p>另做 40 组，逐页保留两个加数的个位、答案位数和换序方式，选题时排除 4,096 题档的全部加法答案。每个单元格统计五个采样种子下，组内三个答案都没有被读到的共同组数，分母均为 40。</p>
