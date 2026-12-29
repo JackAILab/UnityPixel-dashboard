@@ -86,6 +86,9 @@ def gap_rate(hits,total):
 gap_table=table(["训练题数","每遍步数","接近一遍 · 原","接近一遍 · 整遍打乱","偏离步数 · 原","偏离步数 · 整遍打乱"],
                 [[f'{n:,}',f'{length:,}',gap_rate(a,q),gap_rate(b,q),f'{x/q:,.1f}',f'{y/q:,.1f}']
                  for n,length,q,a,b,x,y in m['cycle']['scale_gaps']])
+within_table=table(["训练题数","接近一遍 · 原","接近一遍 · 重排","重复步 · 原","重复步 · 重排","学习率累计差"],
+                   [[f'{n:,}',gap_rate(a,q),gap_rate(b,q),f'{x:,}',f'{y:,}',f'{delta/1e6:.3f}']
+                    for n,q,a,b,x,y,delta in m['cycle']['scale_within']])
 pair_rows=m['cycle']['batch_repeats']
 _,pair_total,pair_repeat,_,pair_left,pair_changed=pair_rows[-1]
 batch_table=table(['训练题数','合计步数','原重复步','8 步内剩余','32 步内剩余','32 步内改动'],
@@ -781,6 +784,12 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 {batch_table}
 <p>在同一遍内，只交换第二路任务相同的两道题。分别把交换距离限制在 8 步或 32 步以内，每次都从原顺序开始。每题出现次数、每步任务类别和末半遍的题号保持不变。</p>
 <p>最大档允许相隔 32 步时，改动 {pair_changed:,} 步，剩 {pair_left:,} 个重复步。题号对应的学习率和噪声仍可能变化。尚无模型效果证据，训练计划沿用原顺序。</p></section>
+<section id="scale-within"><small>CPU 重排模拟 · 五个种子 · 未训练</small>
+<h2>保持每一步的任务不变，能把重复读题的时间分散开吗？</h2>
+<p>固定每路每遍实际读到的题目，只在同一任务的各个位置间随机换序。原顺序仍用每路 256 题的缓冲。间隔统计前七遍，重复配对和学习率统计全部七遍半。</p>
+{within_table}
+<p>最大档中，接近一遍的间隔占比从 100% 降到 18.98%，同一对题再次出现的步数从 6,119 降到 118。不过，间隔不超过四分之一遍的次数从 0 增至 94,045。</p>
+<p class="note">末列把每题各次曝光对应的学习率相加，求重排前后的绝对差，再对题目和种子取平均，单位为峰值学习率。重排保留了曝光次数，也改变了每题的学习率。尚无精度数据，保留原计划。</p></section>
 <section id="views"><small>离线回放 · 960 步 · 种子 42</small><h2>读到的题面与答案页有多少种？</h2>{views}
 <p>题面和答案页分别按内容去重。4,096 题的完整训练池有 3,405 种答案页，固定预算下只读到 1,726 种。数学题可能有相同的答案，不同迷宫也可能有相同的参考路径。</p>
 <p>右侧两列表示每个读取器接收四个编码器样本的占比与 25% 相差最多几个百分点。分开编码顺序和训练顺序后，两个读取器都能接收四个来源，五个种子的逐步训练题序保持不变。数据来自采样器回放，尚无上机吞吐或精度结论。</p></section>
