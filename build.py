@@ -859,7 +859,10 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p>对 1,152 张历史生成图统一换用上一节的读法。配对时固定模型、题组和采样种子。另列 96 张由标准答案重建的图，只用来检查识别方法。</p>
 {p24_reader_table}
 <p>换运算的 576 页中，多读对了 1 页减法，出现在首轮。与它配对的原题在两种读法下都答错。原题与新题同时通过的仍只有 1 对，首轮仍为 0/144 对。</p>
-<p class="note">换运算后仍写原函数的页数从 236 增至 245。首轮单看新题从 0 页增至 1 页，计入全部轮次。沿用原评分，这次复读没有新增模型输出。</p></section>
+<p class="note">换运算后仍写原函数的页数从 236 增至 245。首轮单看新题从 0 页增至 1 页，计入全部轮次。沿用原评分，这次复读没有新增模型输出。</p>
+<details class="context" id="p24-symbol"><summary>改一个字符能得到正确函数吗？</summary>
+<p>按原读法，换运算后答错的 {m['symbol_coverage'][0]} 页中，{m['symbol_coverage'][1]} 页能通过增删或替换一个字符得到目标函数。在限定的字符表和解析规则下，这些页也都能改出其他合法函数，答案唯一的有 {m['symbol_coverage'][2]} 页。</p>
+<p>减法答错的 {m['symbol_coverage'][3]} 页中有 {m['symbol_coverage'][4]} 页能改对，其中 {m['symbol_coverage'][5]} 页只要把原函数的加号换成减号。另三类运算共 {m['symbol_coverage'][6]} 页，只有 {m['symbol_coverage'][7]} 页能改对。检查时已知答案，不能据此判定是识别错误，原评分不变。</p></details></section>
 <section id="p25-reader"><small>P25 · 合成图片对照 · 无模型预测</small>
 <h2>两边各错四页，为什么整组得分不同？</h2>
 <p>从标准答案图出发，每边改动 4 页，每页只把一个字符向右、向下各移两像素，墨色减半。首行、第二行、结束标记分别试一次，三次得到相同的计数。表中列出每次的结果。</p>
