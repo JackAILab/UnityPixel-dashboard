@@ -268,6 +268,9 @@ unseen_table=table(["计划题数","原组 · 960 步","新组 · 960 步","原�
 same_table=table(["计划题数","计划步数","出现过的答案","三个答案均未出现的组"],
                  [[f'{n:,}',f'{steps:,}',f'{seen}/120',f'{left}/40']
                   for n,steps,seen,left in m['cycle']['same_sum']])
+scene_table=table(["实验","训练题数","场景曝光","四行非空","同位物体正确","正文距离合计","重排均值"],
+                  [[name,n,t,f'{a}/48',f'{b}/192',c,f'{e/100:.2f}']
+                   for name,(n,t,a,b,c,e) in zip(('P20c','P20d','P21c'),m['cycle']['scene_objects'],strict=True)])
 unit_table=table(["实验","总页数","纯数字","和的个位命中","重排均值（和）","任一加数个位命中","重排均值（加数）"],
                  [[name,n,t,a,f'{b/100:.2f}',c,f'{e/100:.2f}']
                   for name,(n,t,a,b,c,e) in zip(('P20b','P20c','P20d','P21a','合计'),m['cycle']['math_units'],strict=True)])
@@ -762,6 +765,12 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <div class="range"><span>先编码 {stat(f'{encode:,}')} 条</span><span>推迟 {stat(f'{later:,}')} 条</span></div>
 <p>已缓存的题可覆盖其中 {stat(hit)} 道。为让四个编码进程的分片都满四条，首次编码还会包含 {stat(padding)} 条暂时用不到的记录。按历史速率，推迟的工作约合 {stat(f'{low:.2f}–{high:.2f}')} GPU 小时。若继续扩量，仍需补齐。</p></div></div>
 <p class="note">第 961 步两套索引就会读到不同题目。不能延长短索引训练，也不能跨索引恢复。真实潜变量和 GPU 速度尚未核验。</p></section>
+<section id="scene-objects"><small>历史 H3 · 场景开发题 · 无新增推理</small>
+<h2>能写出四行，能认对物体吗？</h2>
+<p>题目要求从左到右，每行写一种颜色和形状。复读 11 个模型共 360 页，全部带 STOP，前四行中没有一行完整写对词表中的颜色与形状组合。相同 OCR 在 12 张标准答案图上均能读对正文和页脚。</p>
+<p>下表只列训练时读过场景题的三个模型，各 12 题、每题四次采样。每个模型都见过全部目标单行组合，均未见过目标整页。四行只要求恰有四行非空正文。</p>
+{scene_table}
+<p class="note">事后按种子重排整页目标，三个模型共用同一排列。字符编辑距离合计越低越接近目标。每个模型逐次去掉一道题后，原配对相对重排均值的优势都能变号。仅凭这批输出无法确认物体识别能力。</p></section>
 <section id="math-units"><small>历史 H3 · 加法开发页 · 同种子重排</small>
 <h2>输出末位更常对上加数，还是对上和？</h2>
 <p>复读 360 张历史加法页，整题全对 0 张。下表只列训练时读过加法题的四个模型，每个模型在同样的 12 道题上各采样四次。只看带 STOP 的一至四位纯数字，其他输出仍计入总页数。</p>

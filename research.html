@@ -48,7 +48,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 .winbar span{margin-bottom:10px}.winbar i{width:72%;background:#6e92ec;border-radius:3px 3px 0 0}.winbar:hover i{background:#3157bb}
 .passrow{display:flex;gap:6px;flex-wrap:wrap}.passcount{color:#066755;padding:5px 8px;border-radius:6px;background:#e5f5ef;font-size:14px;font-variant-numeric:tabular-nums}
 </style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#sign">换号结果</a><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#latency">读取耗时</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
-<header><span class="tag">研究进度　/　2026-12-29 11:27 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
+<header><span class="tag">研究进度　/　2026-12-29 12:28 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 144 对题中，只有 1 对两题都正确。125 对题的两页都能读出合法候选程序，其中 123 对仍在计算同一个函数。</p>
 <div class="jump"><a href="#pass-trends">逐题损失 ↓</a><a href="#input-windows">训练窗口 ↓</a><a href="#memory">训练显存 ↓</a><a href="#movements">损失升降 ↓</a><a href="#file-cost">开档实测 ↓</a><a href="#seed-bounds">代码题分差 ↓</a><a href="#step-coverage">拆分步数 ↓</a><a href="#weighted-inputs">指令线索 ↓</a><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
 <section id="sign"><small>历史 H3 · P24 主集 · 12 组数字 × 4 次采样 × 3 个模型</small><h2>每一格是一对加减题</h2>
@@ -322,6 +322,12 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 <div class="range"><span>先编码 <b class="measure">1,456</b> 条</span><span>推迟 <b class="measure">1,616</b> 条</span></div>
 <p>已缓存的题可覆盖其中 <b class="measure">503</b> 道。为让四个编码进程的分片都满四条，首次编码还会包含 <b class="measure">39</b> 条暂时用不到的记录。按历史速率，推迟的工作约合 <b class="measure">5.79–5.91</b> GPU 小时。若继续扩量，仍需补齐。</p></div></div>
 <p class="note">第 961 步两套索引就会读到不同题目。不能延长短索引训练，也不能跨索引恢复。真实潜变量和 GPU 速度尚未核验。</p></section>
+<section id="scene-objects"><small>历史 H3 · 场景开发题 · 无新增推理</small>
+<h2>能写出四行，能认对物体吗？</h2>
+<p>题目要求从左到右，每行写一种颜色和形状。复读 11 个模型共 360 页，全部带 STOP，前四行中没有一行完整写对词表中的颜色与形状组合。相同 OCR 在 12 张标准答案图上均能读对正文和页脚。</p>
+<p>下表只列训练时读过场景题的三个模型，各 12 题、每题四次采样。每个模型都见过全部目标单行组合，均未见过目标整页。四行只要求恰有四行非空正文。</p>
+<div class="scroll"><table><thead><tr><th>实验</th><th>训练题数</th><th>场景曝光</th><th>四行非空</th><th>同位物体正确</th><th>正文距离合计</th><th>重排均值</th></tr></thead><tbody><tr><td>P20c</td><td>16</td><td>180</td><td>37/48</td><td>0/192</td><td>2158</td><td>2158.08</td></tr><tr><td>P20d</td><td>32</td><td>238</td><td>39/48</td><td>0/192</td><td>2093</td><td>2091.08</td></tr><tr><td>P21c</td><td>32</td><td>960</td><td>38/48</td><td>0/192</td><td>1724</td><td>1725.42</td></tr></tbody></table></div>
+<p class="note">事后按种子重排整页目标，三个模型共用同一排列。字符编辑距离合计越低越接近目标。每个模型逐次去掉一道题后，原配对相对重排均值的优势都能变号。仅凭这批输出无法确认物体识别能力。</p></section>
 <section id="math-units"><small>历史 H3 · 加法开发页 · 同种子重排</small>
 <h2>输出末位更常对上加数，还是对上和？</h2>
 <p>复读 360 张历史加法页，整题全对 0 张。下表只列训练时读过加法题的四个模型，每个模型在同样的 12 道题上各采样四次。只看带 STOP 的一至四位纯数字，其他输出仍计入总页数。</p>
