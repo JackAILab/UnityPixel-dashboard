@@ -252,7 +252,10 @@ exposure=table(['总题数 × 960 步','两侧未见','只见一侧','两侧见�
 rsv_d,rsv_d_unit,rsv_e,rsv_unit,rsv_gap=m['cycle']['reserve']
 assert rsv_d_unit==0
 refill_size,refill_groups,refill_delta=m['cycle']['refill']
-assert refill_size==rsv_gap
+assert refill_size==rsv_gap and refill_groups==40 and refill_delta==m['cycle']['distance'][0][0]
+distance_table=table(["补题方式","绝对差中位数","绝对差 P95","不同答案数","单一答案最高题数","同答案题对数"],
+                     [[label,*[f'{v:,}' for v in values]] for label,values in
+                      zip(['低频答案优先','绝对差最小'],m['cycle']['distance'],strict=True)])
 unseen_table=table(["计划题数","原组 · 960 步","新组 · 960 步","原组 · 等曝光","新组 · 等曝光"],
                    [[f'{n:,}',*map(str,sizes)] for n,*sizes in m['cycle']['unseen']])
 same_table=table(["计划题数","计划步数","出现过的答案","三个答案均未出现的组"],
@@ -770,7 +773,9 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 {unseen_table}
 <p class="note">等曝光按全池每题平均 7.5 次计算。新组在前三档都满足条件，到 16,384 题档只剩 1 组。完整训练池包含新组的全部 120 种答案。筛选也改变了答案大小的分布，不能把两套题的成绩差直接归因于见过答案。</p>
 <p>离线替换试验中，16,384 题档换了 {rsv_d:,} 道加法题，65,536 题档换了 {rsv_e:,} 道。两档都保留了题数、数字位数和逐列进位，40 组的答案均未读到。后一档有 {rsv_unit} 道替换题的答案个位改变。99,992 题档已用完现有题库，若要保持题数且不重复，还缺 {rsv_gap:,} 道加法题。</p>
-<p>另做了一份合成方案，补入 {refill_size:,} 道新题后，最大档也能留出全部 {refill_groups} 组。每道新题都保留了两个加数的个位、加数与和的位数以及逐列进位，但新旧答案之差的绝对值中位数达到 {refill_delta}。答案大小的变化可能影响比较。此方案只做了离线回放。</p></section>
+<p>在 99,992 题档，两种合成方案都用 {refill_size:,} 道新题替换原题，保留两个加数的个位、加数与和的位数以及逐列进位。两种方案都能留出全部 {refill_groups} 组。下表前两项统计替换前后的答案绝对差，后三项统计全部 25,000 道加法题。</p>
+{distance_table}
+<p class="note">优先缩小答案差距后，新旧答案最多相差 20，但相同答案出现得更频繁。每两道答案相同的不同题计为一对。两种方案均为离线回放，尚未用于训练。</p></section>
 {carry_html}
 {route_section}
 <section id="coverage"><small>离线训练清单 · 固定 12 道迷宫开发题</small><h2>有几道新迷宫能沿用训练中的路线？</h2>
