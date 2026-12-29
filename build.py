@@ -270,6 +270,9 @@ same_table=table(["计划题数","计划步数","出现过的答案","三个答�
                  [[f'{n:,}',f'{steps:,}',f'{seen}/120',f'{left}/40']
                   for n,steps,seen,left in m['cycle']['same_sum']])
 cp_q,cp_n,cp_g,cp_a,cp_at,cp_b,cp_bt,cp_c,cp_ct,cp_d,cp_dt=m['cycle']['copy_shift']
+code_risk_table=table(["套件","失败页","同种子","换轮","同乘数位数","同题其他轮"],
+                      [[name,f'{a}/{n}',*[f'{x/10000:.4f}' for x in scores]]
+                       for name,(a,n,*scores) in zip(["P17","P23"],m['cycle']['code_risk'],strict=True)])
 copy_select_table=table(["选行规则","单页通过","双对","双反","整组通过"],
                         [[name,f'{a}/{n}',f'{b}/{p}',f'{c}/{p}',f'{d}/{g}']
                          for name,(a,n,b,p,c,d,g) in zip(["固定上行","首个标签","只比正向词","同时比较两个词"],m['cycle']['copy_select'],strict=True)])
@@ -777,6 +780,12 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <div class="range"><span>先编码 {stat(f'{encode:,}')} 条</span><span>推迟 {stat(f'{later:,}')} 条</span></div>
 <p>已缓存的题可覆盖其中 {stat(hit)} 道。为让四个编码进程的分片都满四条，首次编码还会包含 {stat(padding)} 条暂时用不到的记录。按历史速率，推迟的工作约合 {stat(f'{low:.2f}–{high:.2f}')} GPU 小时。若继续扩量，仍需补齐。</p></div></div>
 <p class="note">第 961 步两套索引就会读到不同题目。不能延长短索引训练，也不能跨索引恢复。真实潜变量和 GPU 速度尚未核验。</p></section>
+<section id="code-risk"><small>历史 H3 · 代码开发题 · 1,008 页复算</small>
+<h2>其他题用同一个种子生成，能提示这页会不会错吗？</h2>
+<p>对每一页，找出同一模型用同一噪声种子回答的另外三道题。用其中的失败比例估计这一页答错的概率，再把这三题换成其他采样轮次作对照。所有估计都排除了本页。</p>
+{code_risk_table}
+<p>表内小数是 Brier 分数，即估计概率与实际失败标记之间的平均平方误差，越低越好。同种子在两套题上都优于换轮。在 P17 上，按乘数位数相同的其他题估计又比同种子更准。</p>
+<p class="note">P23 中，三道参考题都错时，目标页也错了 92/94 次。题目和种子被反复使用，且 P17 覆盖 11 个模型，P23 只覆盖其中 5 个。这项回顾用于判断错误是否集中，评测仍保留全部预定种子。</p></section>
 <section id="copy-columns"><small>历史 H3 · 复制题 · 训练曝光与生成结果</small>
 <h2>训练时没在这一列见过的字符，还能抄对吗？</h2>
 <p>五个模型都见过开发题所用的全部字符。按每个模型实际读过的复制训练题区分列位置，14 个字符逐列比较，缺字算错。每个模型回答相同的 12 道题，各采样两次或四次。整页通过还要求正文完整、没有多余字符且带 STOP。</p>
