@@ -271,6 +271,8 @@ same_table=table(["计划题数","计划步数","出现过的答案","三个答�
                   for n,steps,seen,left in m['cycle']['same_sum']])
 cp_q,cp_n,cp_g,cp_a,cp_at,cp_b,cp_bt,cp_c,cp_ct,cp_d,cp_dt=m['cycle']['copy_shift']
 cc_n,cc_same,cc_hit,cc_syntax,cc_pass,cc_control=m['cycle']['code_cell']
+code_reader_table=table(["套件","页数","原通过","复读通过","转对","转错"],
+                        [[name,*line] for name,line in zip(["P17 全部","P17 首轮","P23 其余","P23 其余首轮"],m['cycle']['code_reader'],strict=True)])
 code_overlap_table=table(["套件","两页都出现的情况","同种子","换轮","涉及种子"],
                          [['P17' if i<3 else 'P23',["语法错误","语法报错行列相同","语法错误且遮去数字后同形"][i%3],
                            f'{a}/{n}',f'{b}/{m2}',f'{c}/{s2}'] for i,(a,n,b,m2,c,s2) in enumerate(m['cycle']['code_overlap'])])
@@ -806,6 +808,12 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p>P23 两页同时有语法错误的 36 次比较全部集中在三个种子，涉及 24 张不同的生成页。每次两页的解析报错位置相同，与各自答案相比，最先出现差异的位置和字符也相同。但将连续数字换成占位符后，全文相同的只有 3 次。</p>
 <p class="note">逐次删去一个种子，同种子的语法共错率始终高于换轮。事后同时去掉这三个种子，方向就反过来。P17 没有复现这组结果。图像生成和文字识别都可能引入错误，原始评分和评测种子保持不变。</p>
 <div><p id="code-cell">为检查文字识别的影响，复看这 {cc_n} 页与标准答案最先不同的字格。四种替代读法都保留原来错字的有 {cc_same} 页。允许字形移动并调节对比度后，有 {cc_hit} 页在这一格读回了目标字符。用同一规则重读整页，{cc_syntax} 页通过语法检查，{cc_pass} 页通过完整评分。另 {cc_control} 张对照图的整页通过与否均未变。这个事后检查不改变历史成绩。</p></div></section>
+<section id="code-reader"><small>历史 H3 · 其余 900 张代码页 · 固定读法复核</small>
+<h2>换一种识别方法，首轮通过的页数会增加吗？</h2>
+<p>上次比较字格时用过的 108 张图全部排除。其余图统一使用相同的字形位移和墨色调整范围，重新识别正文与页脚。各套件的首轮已包含在全部轮次中。</p>
+{code_reader_table}
+<p>四轮合计，8 张由错转对，2 张由对转错。10 张都只改读了第二行的一个字格，失败的一侧均未通过语法检查。两次转错都出现在 P17 的 P22e 首轮。</p>
+<p class="note">两套题合计，首轮仍是 147/225。P17 全部轮次多通过 4 页，但去掉一个影响最大的种子后反而少通过 1 页。保留原始评分，另列读法变化带来的差异。</p></section>
 <section id="copy-columns"><small>历史 H3 · 复制题 · 训练曝光与生成结果</small>
 <h2>训练时没在这一列见过的字符，还能抄对吗？</h2>
 <p>五个模型都见过开发题所用的全部字符。按每个模型实际读过的复制训练题区分列位置，14 个字符逐列比较，缺字算错。每个模型回答相同的 12 道题，各采样两次或四次。整页通过还要求正文完整、没有多余字符且带 STOP。</p>
