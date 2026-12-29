@@ -48,7 +48,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 .winbar span{margin-bottom:10px}.winbar i{width:72%;background:#6e92ec;border-radius:3px 3px 0 0}.winbar:hover i{background:#3157bb}
 .passrow{display:flex;gap:6px;flex-wrap:wrap}.passcount{color:#066755;padding:5px 8px;border-radius:6px;background:#e5f5ef;font-size:14px;font-variant-numeric:tabular-nums}
 </style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#sign">换号结果</a><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#latency">读取耗时</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
-<header><span class="tag">研究进度　/　2026-12-29 14:29 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
+<header><span class="tag">研究进度　/　2026-12-29 14:58 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 144 对题中，只有 1 对两题都正确。125 对题的两页都能读出合法候选程序，其中 123 对仍在计算同一个函数。</p>
 <div class="jump"><a href="#pass-trends">逐题损失 ↓</a><a href="#input-windows">训练窗口 ↓</a><a href="#memory">训练显存 ↓</a><a href="#movements">损失升降 ↓</a><a href="#file-cost">开档实测 ↓</a><a href="#seed-bounds">代码题分差 ↓</a><a href="#step-coverage">拆分步数 ↓</a><a href="#weighted-inputs">指令线索 ↓</a><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
 <section id="sign"><small>历史 H3 · P24 主集 · 12 组数字 × 4 次采样 × 3 个模型</small><h2>每一格是一对加减题</h2>
@@ -330,6 +330,12 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 <p>同列未见的 1,086 个位置有 1,070 个正确。只看五个模型共同的前两轮，仍有 744/760 个正确。整页失败 11 次，其中 8 次来自同一道题。样本重复且错误集中，不能把两列准确率之差解释为训练收益。</p>
 <p class="note">另做 CPU 图像对照。把题面第二行上移 96 像素，配上固定页脚，可以逐像素还原 12/12 张开发答案图。这个版式允许直接搬运笔画，原题高分不足以判断模型能否处理新字形或位置变化。</p>
 <div><p id="copy-shift">再把同一批 12 道题的输入正文移到不同行列，答案位置不变。CPU 合成的 216 页中，固定上移、只找行、按整格找起点分别有 12、36、144 页与答案逐像素一致，按原文字和页脚评分分别通过 24、72、180 页。右移 1 像素仍可读对。用训练图中的 28 种无标签字形逐像素找起点，再整行搬运，216 页完全一致，216 页通过。仅移动位置仍无法排除这种复制规则。未新增模型推理。</p></div></section>
+<section id="copy-select"><small>CPU 合成对照 · 双行复制 · 未运行 H3</small>
+<h2>指令换了，选中的行也换了，能说明什么？</h2>
+<p>给同一页放两行不同的文字，只换指令里指定的行。两页都选对算作双对，两页都选错算作双反。每组还要交换两行文字、标签位置和两条指令的先后次序，八对都答对才算整组通过。</p>
+<div class="scroll"><table><thead><tr><th>选行规则</th><th>单页通过</th><th>双对</th><th>双反</th><th>整组通过</th></tr></thead><tbody><tr><td>固定上行</td><td>960/1920</td><td>0/960</td><td>0/960</td><td>0/120</td></tr><tr><td>首个标签</td><td>960/1920</td><td>480/960</td><td>480/960</td><td>0/120</td></tr><tr><td>只比正向词</td><td>1152/1920</td><td>576/960</td><td>384/960</td><td>72/120</td></tr><tr><td>同时比较两个词</td><td>1152/1920</td><td>576/960</td><td>384/960</td><td>72/120</td></tr></tbody></table></div>
+<p>固定抄上行和跟随第一个标签都答对一半的页面。跟随首个标签能双对 480 次，但把排除指令放到前面就会选反，没有一组全部通过。</p>
+<p class="note">另两条规则只比较印刷词的像素。它们各有 576 对双对，却在 384 对上作出相反选择。五组指令用词中，一组提供参照，另四组各答对两组。这里只重复使用了 12 道题，不能把每张合成页都算成一次独立的词义测试。</p></section>
 <section id="scene-objects"><small>历史 H3 · 场景开发题 · 无新增推理</small>
 <h2>能写出四行，能认对物体吗？</h2>
 <p>题目要求从左到右，每行写一种颜色和形状。复读 11 个模型共 360 页，全部带 STOP，前四行中没有一行完整写对词表中的颜色与形状组合。相同 OCR 在 12 张标准答案图上均能读对正文和页脚。</p>

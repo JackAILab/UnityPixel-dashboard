@@ -270,6 +270,9 @@ same_table=table(["计划题数","计划步数","出现过的答案","三个答�
                  [[f'{n:,}',f'{steps:,}',f'{seen}/120',f'{left}/40']
                   for n,steps,seen,left in m['cycle']['same_sum']])
 cp_q,cp_n,cp_g,cp_a,cp_at,cp_b,cp_bt,cp_c,cp_ct,cp_d,cp_dt=m['cycle']['copy_shift']
+copy_select_table=table(["选行规则","单页通过","双对","双反","整组通过"],
+                        [[name,f'{a}/{n}',f'{b}/{p}',f'{c}/{p}',f'{d}/{g}']
+                         for name,(a,n,b,p,c,d,g) in zip(["固定上行","首个标签","只比正向词","同时比较两个词"],m['cycle']['copy_select'],strict=True)])
 copy_columns_table=table(["实验","复制训练题","复制曝光","同列见过","同列未见","整页通过"],
                          [[name,u,n,f'{a}/{b}',f'{x}/{y}',f'{p}/{q}']
                           for name,(u,n,a,b,x,y,p,q) in zip(('P20a','P20c','P20d','P22c','P22e'),m['cycle']['copy_columns'],strict=True)])
@@ -781,6 +784,12 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p>同列未见的 1,086 个位置有 1,070 个正确。只看五个模型共同的前两轮，仍有 744/760 个正确。整页失败 11 次，其中 8 次来自同一道题。样本重复且错误集中，不能把两列准确率之差解释为训练收益。</p>
 <p class="note">另做 CPU 图像对照。把题面第二行上移 96 像素，配上固定页脚，可以逐像素还原 12/12 张开发答案图。这个版式允许直接搬运笔画，原题高分不足以判断模型能否处理新字形或位置变化。</p>
 <div><p id="copy-shift">再把同一批 {cp_q} 道题的输入正文移到不同行列，答案位置不变。CPU 合成的 {cp_n} 页中，固定上移、只找行、按整格找起点分别有 {cp_a}、{cp_b}、{cp_c} 页与答案逐像素一致，按原文字和页脚评分分别通过 {cp_at}、{cp_bt}、{cp_ct} 页。右移 1 像素仍可读对。用训练图中的 {cp_g} 种无标签字形逐像素找起点，再整行搬运，{cp_d} 页完全一致，{cp_dt} 页通过。仅移动位置仍无法排除这种复制规则。未新增模型推理。</p></div></section>
+<section id="copy-select"><small>CPU 合成对照 · 双行复制 · 未运行 H3</small>
+<h2>指令换了，选中的行也换了，能说明什么？</h2>
+<p>给同一页放两行不同的文字，只换指令里指定的行。两页都选对算作双对，两页都选错算作双反。每组还要交换两行文字、标签位置和两条指令的先后次序，八对都答对才算整组通过。</p>
+{copy_select_table}
+<p>固定抄上行和跟随第一个标签都答对一半的页面。跟随首个标签能双对 480 次，但把排除指令放到前面就会选反，没有一组全部通过。</p>
+<p class="note">另两条规则只比较印刷词的像素。它们各有 576 对双对，却在 384 对上作出相反选择。五组指令用词中，一组提供参照，另四组各答对两组。这里只重复使用了 12 道题，不能把每张合成页都算成一次独立的词义测试。</p></section>
 <section id="scene-objects"><small>历史 H3 · 场景开发题 · 无新增推理</small>
 <h2>能写出四行，能认对物体吗？</h2>
 <p>题目要求从左到右，每行写一种颜色和形状。复读 11 个模型共 360 页，全部带 STOP，前四行中没有一行完整写对词表中的颜色与形状组合。相同 OCR 在 12 张标准答案图上均能读对正文和页脚。</p>
