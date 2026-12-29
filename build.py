@@ -688,7 +688,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p>在 P24 主集加减指令对中，共用噪声时有 {reuse_same} 对合法候选复用同一表达式。交叉换种子后仍有 {reuse_cross} 对复用。分母只含双页合法的候选对，分别来自 144 和 432 次配对。</p>
 <p id="p25-source">P25 启动前核对了 {m['source_counts'][0]} 份源码，其中 {m['source_counts'][1]} 份与冻结版本一致。在本机模拟三个候选包的文件替换后，每个包有 {m['source_counts'][2]} 份一致。再还原调用文件和启动器，仍有 {m['source_counts'][3]} 处差异，涉及数据读取和训练配置检查。尚未开始两臂训练。</p>
 <p id="p25-import">在 Windows 本机单独验证了 {m['source_counts'][4]} 份配置，其中三份预编码配置内容相同。每份都在 {m['source_counts'][5]} 次独立检查中通过解析和模型配置校验。因本机缺少文件锁模块 fcntl，成功导入公共入口的配置有 {m['source_counts'][6]} 份。集群环境仍待核验。</p>
-<p id="continuation">{when} 核对。{binding_detail}上次抢占后核验了 389 对完整输出，本次只补余下 331 对。含历史作业累计至少 {109.710+elapsed/900:.3f} GPU 小时。此次评测不更新模型权重，暂无正式评分。</p>
+<p id="continuation">{when} 核对。{binding_detail}本轮被抢占。现已核验 562 组完整输出，尚缺 158 组。含历史作业累计至少 {109.710+elapsed/900:.3f} GPU 小时。此次评测不更新模型权重，暂无正式评分。</p>
 <p class="note" id="interruption">原作业被抢占时，缓存清单中有 {m['binding_counts'][0]} 张输入和 {m['binding_counts'][1]} / {m['binding_counts'][2]:,} 张生成页。已按生成次序保存 {m['binding_counts'][3]} 组，还缺 {m['binding_counts'][4]} 组，其中首种子缺 {m['binding_counts'][5]} 组。当时未发布完整归档。</p>
 <p class="note" id="adapter-check">{m['verified_adapters'][0]} 份推理权重均与主集一致。逐份核对完整摘要和评估器抽查的共 {m['verified_adapters'][1]} 个位置。归档缺少优化器和 EMA，无法从中恢复训练。</p>
 <details class="context" id="binding-budget"><summary>第一次续评前，如何估算 {m['binding_counts'][4]} 组的耗时？</summary>
