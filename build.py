@@ -42,6 +42,12 @@ budget=table(['题数','更新步数','估算 GPU 小时'],[[f'{n:,}',f'{s:,}',f
 p17=table(['训练题','更新步数','P17 首采'],[[n,s,ratio([a,b])] for n,s,a,b in m['p17_scale']])
 multi=table(['代码','复制','加法','迷宫','场景'],[list(map(ratio,m['p20d_primary']))])
 status={'PLANNED':'待训练','SUBMITTED':'已提交','PENDING':'排队中','RUNNING':'训练中','FAILED':'失败','PREEMPTED':'已被抢占','COMPLETED':'待复核','UNKNOWN':'待核实','VERIFIED':'已复核','TIMEOUT':'超时'}
+code,month,day,hour,minute,pages,elapsed=m['continuation']
+when=f'{month} 月 {day} 日 {hour:02}:{minute:02}'
+live_status={**status,'RUNNING':'推理中','CANCELLED':'已取消','NODE_FAIL':'节点故障'}[state['binding']]
+binding_detail='已收到提交回执，等待核对排队或运行状态。' if not code else (
+    f'本次记录到 {pages:,} / 1,440 份生成元数据，含复用的 292 份。'
+    +(f'本次已计 {elapsed*4/3600:.3f} GPU 小时。' if elapsed else '尚未记录运行时长。'))
 arms=[]
 for i,name in enumerate(['Aligned','Mixed']):
     item=state['arms'][i]
@@ -577,7 +583,7 @@ def research_controls(v):
 <h2>记住第二个数，用对它了吗？</h2>
 <div class="cols"><div><p>题目要求先用第二个数乘 x，再加第一个数。同一组数字互换位置，固定模型和采样种子，比较两次生成。</p>
 <p>在 {fact(pairs)} 对题中，两页都保留各自第二个数、都没写出第一个数的有 {fact(s)} 对。反过来只留第一个数的有 {fact(f)} 对。两页允许出现其他无关数字。</p>
-<p class="note">按单页看，最后一个数字串与第二个数相同的有 {fact(ratio([last,pages]))} 页。此处只分析已完成的主集。绑定扩展因抢占中断。</p></div>
+<p class="note">按单页看，最后一个数字串与第二个数相同的有 {fact(ratio([last,pages]))} 页。此处只分析已完成的主集。绑定扩展原作业因抢占中断，续评进展见 P25 一节。</p></div>
 <div class="insight"><strong>{fact(ratio([offset,linear]))} 个一次式</strong><p>把第二个数写成了常数项。把它用作乘数的有 {fact(ratio([factor,linear]))} 个。两种情况可重叠。</p>
 <strong>{fact(ratio([ok,pages]))} 页</strong><p>通过语义判分。分母含解析失败和常数式。</p></div></div></section>"""
     high,count,step=v['influence']
@@ -667,14 +673,16 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 {stroke_html}
 {role_section}
 {span_html}
-<section id="p25"><div class="row"><h2>P25 · 指令反转配对</h2><small>绑定扩展 · {status[state['binding']]}</small></div>{armtable}
+<section id="p25"><div class="row"><h2>P25 · 指令反转配对</h2><small>绑定续评 · {live_status}</small></div>{armtable}
 <p>两组各 192 题，独立初始化，使用相同的初始参数。离线回放确认每题 5 次，逐步目标页一致。开发集共 128 题、64 对，主指标按 6 个数字块等权统计整组正确率。</p>
 <p>在 P24 主集加减指令对中，共用噪声时有 {reuse_same} 对合法候选复用同一表达式。交叉换种子后仍有 {reuse_cross} 对复用。分母只含双页合法的候选对，分别来自 144 和 432 次配对。</p>
-<p class="note" id="interruption">缓存清单中有 {m['binding_counts'][0]} 张输入和 {m['binding_counts'][1]} / {m['binding_counts'][2]:,} 张生成页。已成对保存 {m['binding_counts'][3]} 组，还缺 {m['binding_counts'][4]} 组，其中首种子缺 {m['binding_counts'][5]} 组。未发布完整归档，暂无绑定分数。</p>
+<p id="p25-source">P25 启动前核对了 {m['source_counts'][0]} 份源码，其中 {m['source_counts'][1]} 份与冻结版本一致。在本机模拟三个候选包的文件替换后，每个包有 {m['source_counts'][2]} 份一致。再还原调用文件和启动器，仍有 {m['source_counts'][3]} 处差异，涉及数据读取和训练配置检查。尚未开始两臂训练。</p>
+<p id="continuation">{when} 核对。{binding_detail}本次只补评缺页，不更新模型。元数据数量不代表通过数。</p>
+<p class="note" id="interruption">原作业被抢占时，缓存清单中有 {m['binding_counts'][0]} 张输入和 {m['binding_counts'][1]} / {m['binding_counts'][2]:,} 张生成页。已按生成次序保存 {m['binding_counts'][3]} 组，还缺 {m['binding_counts'][4]} 组，其中首种子缺 {m['binding_counts'][5]} 组。未发布完整归档，暂无绑定分数。</p>
 <p class="note" id="adapter-check">{m['verified_adapters'][0]} 份推理权重均与主集一致。逐份核对完整摘要和评估器抽查的共 {m['verified_adapters'][1]} 个位置。归档缺少优化器和 EMA，无法从中恢复训练。</p>
 <details class="context" id="binding-budget"><summary>补齐剩余 {m['binding_counts'][4]} 组预计要多久？</summary>
 <p>历史观测中，{m['binding_budget'][0]:,} 秒新增 {m['binding_budget'][1]} 页，平均每两页 {m['binding_budget'][2]:.2f} 秒。用主集三次续评轮流留出一次检验，按这段速度估时的平均绝对误差为 {m['binding_budget'][4]} 秒，按纯生成耗时估算为 {m['binding_budget'][3]} 秒。两种估算都用另外两次校准固定开销。</p>
-<p>预算约 {m['binding_budget'][5]} 分钟。若吞吐降低 25%，另计 20 分钟开销，首种子预计约 {m['binding_budget'][6]} 分钟补齐，全部约 {m['binding_budget'][7]} 分钟。只有三次历史对照，未计排队和再次抢占。续评尚未提交，预算未计入实耗。</p></details>
+<p>预算约 {m['binding_budget'][5]} 分钟。若吞吐降低 25%，另计 20 分钟开销，首种子预计约 {m['binding_budget'][6]} 分钟补齐，全部约 {m['binding_budget'][7]} 分钟。只有三次历史对照，未计排队和再次抢占。续评时限为 235 分钟，预算未计入实耗。</p></details>
 <details class="context" id="selection"><summary>为什么绑定扩展要保留全部题对？</summary>
 <p>仅检查绑定扩展的输入。如果只保留同一编码进程内正负号均衡的题对，原来的 {stat(all_pairs)} 对只剩 {stat(retained)} 对。按数字分组，{stat(empty)} 组全部丢失，{stat(full)} 组全部留下，{stat(partial)} 组只剩一半。</p>
 <p>在这几组中，目标符号分别与指令中先提及哪个变量（{stat(mention)} 组）、定义时的变量名顺序（{stat(names)} 组）或第一个定义中的符号（{stat(symbol)} 组）完全对应。筛选后只看这些线索也能区分正负，因此保留全部题对做主分析。这里没有使用模型的生成答案。</p></details>
@@ -948,6 +956,6 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <details class="context"><summary>如何估算新增评估的时间？</summary>
 <p>历史 H3 每批并行生成两页。只取较慢一路的生成调用，平均每批 {stat(f'{call:.2f}')} 秒。对比同一作业和模型连续 {stat(intervals)} 个批次间隔，实际落盘间隔平均 {stat(f'{wall:.2f}')} 秒。另用 P24 的进度计数核对，合计相当于 {stat(counts)} 个批次，平均 {stat(f'{observed:.2f}')} 秒。</p>
 <p>新预算按落盘间隔估算新增批次，不重复计算原来的 96 页。计时排除了恢复时复制的旧页。无法单独拆分解码、同步和写盘时间。</p></details></section>
-<section><h2>实验时间线</h2><p>12 月 23 日　P23 同模板留出评估完成。<br>12 月 26 日　P24 主集完成，绑定扩展尚在评测。<br>12 月 27 日　复算原图，核对历史步序，验证 P25 打包及读取器恢复，核对三档答案覆盖与编码分配。<br>12 月 27 日　重新解码多任务开发原图，比较换题与换噪声的影响，复核断点重跑差异。<br>12 月 27 日　复核 P22 两组模型、等噪声迷宫对照和首档 256 题的逐任务曝光。<br>12 月 27 日　拆解 P24 换号表现、P25 反转题构成与历史同题读取耗时。<br>12 月 27 日　核对代码题中的整数曝光，复算分批编码、评估预算与断点容量。<br>12 月 28 日　核对 P24 数字角色、P20 局部损失和训练路线组合覆盖。<br>12 月 28 日　核对连续训练预算、跨档复用和 P25 训练窗口的题面构成。<br>12 月 28 日　按题号和读取位置复算三份历史训练日志的逐题损失。<br>12 月 29 日　确认绑定扩展被抢占，核对缓存清单并更新历史用量。</p></section>
+<section><h2>实验时间线</h2><p>12 月 23 日　P23 同模板留出评估完成。<br>12 月 26 日　P24 主集完成，绑定扩展尚在评测。<br>12 月 27 日　复算原图，核对历史步序，验证 P25 打包及读取器恢复，核对三档答案覆盖与编码分配。<br>12 月 27 日　重新解码多任务开发原图，比较换题与换噪声的影响，复核断点重跑差异。<br>12 月 27 日　复核 P22 两组模型、等噪声迷宫对照和首档 256 题的逐任务曝光。<br>12 月 27 日　拆解 P24 换号表现、P25 反转题构成与历史同题读取耗时。<br>12 月 27 日　核对代码题中的整数曝光，复算分批编码、评估预算与断点容量。<br>12 月 28 日　核对 P24 数字角色、P20 局部损失和训练路线组合覆盖。<br>12 月 28 日　核对连续训练预算、跨档复用和 P25 训练窗口的题面构成。<br>12 月 28 日　按题号和读取位置复算三份历史训练日志的逐题损失。<br>12 月 29 日　确认绑定扩展被抢占，核对缓存清单并更新历史用量。<br>12 月 30 日　提交缺页续评，核对 P25 数据读取与训练入口。</p></section>
 <footer><a href="./#start">复核与接手</a><a href="metrics.json">查看汇总数据</a><a href="./#team">团队分工</a></footer></main></body></html>"""
 (root/'research.html').write_bytes(page.encode())
