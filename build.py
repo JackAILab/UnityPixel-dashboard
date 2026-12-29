@@ -41,7 +41,7 @@ summary=table(['训练池 · 更新步数','重新编码','复用通过后','新
 budget=table(['题数','更新步数','估算 GPU 小时'],[[f'{n:,}',f'{s:,}',f'{h:.2f}'] for n,s,h in m['compute']])
 p17=table(['训练题','更新步数','P17 首采'],[[n,s,ratio([a,b])] for n,s,a,b in m['p17_scale']])
 multi=table(['代码','复制','加法','迷宫','场景'],[list(map(ratio,m['p20d_primary']))])
-status={'PLANNED':'待训练','SUBMITTED':'已提交','PENDING':'排队中','RUNNING':'训练中','FAILED':'失败','PREEMPTED':'已抢占','COMPLETED':'待复核','UNKNOWN':'待核实','VERIFIED':'已复核','TIMEOUT':'超时'}
+status={'PLANNED':'待训练','SUBMITTED':'已提交','PENDING':'排队中','RUNNING':'训练中','FAILED':'失败','PREEMPTED':'已被抢占','COMPLETED':'待复核','UNKNOWN':'待核实','VERIFIED':'已复核','TIMEOUT':'超时'}
 arms=[]
 for i,name in enumerate(['Aligned','Mixed']):
     item=state['arms'][i]
@@ -577,7 +577,7 @@ def research_controls(v):
 <h2>记住第二个数，用对它了吗？</h2>
 <div class="cols"><div><p>题目要求先用第二个数乘 x，再加第一个数。同一组数字互换位置，固定模型和采样种子，比较两次生成。</p>
 <p>在 {fact(pairs)} 对题中，两页都保留各自第二个数、都没写出第一个数的有 {fact(s)} 对。反过来只留第一个数的有 {fact(f)} 对。两页允许出现其他无关数字。</p>
-<p class="note">按单页看，最后一个数字串与第二个数相同的有 {fact(ratio([last,pages]))} 页。此处是已完成的主集分析，绑定扩展仍待核实。</p></div>
+<p class="note">按单页看，最后一个数字串与第二个数相同的有 {fact(ratio([last,pages]))} 页。此处只分析已完成的主集。绑定扩展因抢占中断。</p></div>
 <div class="insight"><strong>{fact(ratio([offset,linear]))} 个一次式</strong><p>把第二个数写成了常数项。把它用作乘数的有 {fact(ratio([factor,linear]))} 个。两种情况可重叠。</p>
 <strong>{fact(ratio([ok,pages]))} 页</strong><p>通过语义判分。分母含解析失败和常数式。</p></div></div></section>"""
     high,count,step=v['influence']
@@ -670,7 +670,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <section id="p25"><div class="row"><h2>P25 · 指令反转配对</h2><small>绑定扩展 · {status[state['binding']]}</small></div>{armtable}
 <p>两组各 192 题，独立初始化，使用相同的初始参数。离线回放确认每题 5 次，逐步目标页一致。开发集共 128 题、64 对，主指标按 6 个数字块等权统计整组正确率。</p>
 <p>在 P24 主集加减指令对中，共用噪声时有 {reuse_same} 对合法候选复用同一表达式。交叉换种子后仍有 {reuse_cross} 对复用。分母只含双页合法的候选对，分别来自 144 和 432 次配对。</p>
-<p class="note">绑定扩展最后可核记录为 104 / 1,440 份元数据，尚无可报告的 P25 模型分数。下一步先核实归档、候选程序覆盖率和换符号表现，再决定训练次序。</p>
+<p class="note" id="interruption">缓存清单中有 {m['binding_counts'][0]} 张输入和 {m['binding_counts'][1]} / {m['binding_counts'][2]:,} 张生成页。已成对保存 {m['binding_counts'][3]} 组，还缺 {m['binding_counts'][4]} 组，其中首种子缺 {m['binding_counts'][5]} 组。未发布完整归档，暂无绑定分数。</p>
 <details class="context" id="selection"><summary>为什么绑定扩展要保留全部题对？</summary>
 <p>仅检查绑定扩展的输入。如果只保留同一编码进程内正负号均衡的题对，原来的 {stat(all_pairs)} 对只剩 {stat(retained)} 对。按数字分组，{stat(empty)} 组全部丢失，{stat(full)} 组全部留下，{stat(partial)} 组只剩一半。</p>
 <p>在这几组中，目标符号分别与指令中先提及哪个变量（{stat(mention)} 组）、定义时的变量名顺序（{stat(names)} 组）或第一个定义中的符号（{stat(symbol)} 组）完全对应。筛选后只看这些线索也能区分正负，因此保留全部题对做主分析。这里没有使用模型的生成答案。</p></details>
@@ -734,7 +734,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p>原题的微小优势在去掉首轮后消失。八个模型共 336 张迷宫生成页，没有一张走出最短路。</p></div></div>
 <details class="context"><summary>为什么按轮次拆开？</summary><p>历史种子由题号和轮次共同决定。这里只要同一噪声有另一道题就可比较，和上方像素对照选用的题对不同。拆分轮次属于事后检查。作为对照，P20d 后两轮的 22 张可比复制页在原题上全部通过，换题后均失败。</p></details></section>
 <div class="grid"><article id="scores"><small>冻结模型 · 开发集</small><h2>同模板与新指令</h2>{scores}<p>P23 按 24 题首采计。P24 三列按 12 组数字的四采生成页计，组内共享噪声。1,152 页原图已经重新判分。</p><a href="./#case">比较原题、目标与真实预测 →</a></article>
-<article id="multi"><small>历史训练 · P20d</small><h2>五任务首采通过数</h2>{multi}<p>256 题训练 960 步。代码使用 P17，其余使用多任务开发集。各任务 12 题，按语义或任务验证器计分。</p><h3>历史累计 ≥ {m['all_historical_gpu_hours']:.2f} GPU 小时</h3><p>截至 12 月 26 日 08:16 的历史快照，按作业去重共 {m['historical_jobs']} 次分配。已含第三轮至少 {m['history_gpu_hours']:.2f} GPU 小时。抢占和失败按占用时间计，未知终态只计已观察部分。</p></article></div>
+<article id="multi"><small>历史训练 · P20d</small><h2>五任务首采通过数</h2>{multi}<p>256 题训练 960 步。代码使用 P17，其余使用多任务开发集。各任务 12 题，按语义或任务验证器计分。</p><h3>历史累计 {m['all_historical_gpu_hours']:.2f} GPU 小时</h3><p>12 月 29 日核实最后一份终态后，历史样本按作业去重共 {m['historical_jobs']} 次分配。已含第三轮 {m['history_gpu_hours']:.2f} GPU 小时。抢占和失败均按实际占用时间计。</p></article></div>
 <div class="grid" id="history"><article><small>历史训练 · P19e</small><h2>训练损失随更新步数变化</h2>
 {curve([((i+1)*30,v) for i,v in enumerate(m['p19e_loss'])],0.2,'','P19e 每 30 步局部流匹配损失均值','#174bd6')}
 <p>每 30 步的主进程局部流匹配损失均值。四卡历史步时中位数 {m['p19e_seconds']:.3f} 秒。缺少全秩损失，不能解释为全局均值。</p></article>
@@ -941,6 +941,6 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <details class="context"><summary>如何估算新增评估的时间？</summary>
 <p>历史 H3 每批并行生成两页。只取较慢一路的生成调用，平均每批 {stat(f'{call:.2f}')} 秒。对比同一作业和模型连续 {stat(intervals)} 个批次间隔，实际落盘间隔平均 {stat(f'{wall:.2f}')} 秒。另用 P24 的进度计数核对，合计相当于 {stat(counts)} 个批次，平均 {stat(f'{observed:.2f}')} 秒。</p>
 <p>新预算按落盘间隔估算新增批次，不重复计算原来的 96 页。计时排除了恢复时复制的旧页。无法单独拆分解码、同步和写盘时间。</p></details></section>
-<section><h2>实验时间线</h2><p>12 月 23 日　P23 同模板留出评估完成。<br>12 月 26 日　P24 主集完成，绑定扩展终态待查。<br>12 月 27 日　复算原图，核对历史步序，验证 P25 打包及读取器恢复，核对三档答案覆盖与编码分配。<br>12 月 27 日　重新解码多任务开发原图，比较换题与换噪声的影响，复核断点重跑差异。<br>12 月 27 日　复核 P22 两组模型、等噪声迷宫对照和首档 256 题的逐任务曝光。<br>12 月 27 日　拆解 P24 换号表现、P25 反转题构成与历史同题读取耗时。<br>12 月 27 日　核对代码题中的整数曝光，复算分批编码、评估预算与断点容量。<br>12 月 28 日　核对 P24 数字角色、P20 局部损失和训练路线组合覆盖。<br>12 月 28 日　核对连续训练预算、跨档复用和 P25 训练窗口的题面构成。<br>12 月 28 日　按题号和读取位置复算三份历史训练日志的逐题损失。</p></section>
+<section><h2>实验时间线</h2><p>12 月 23 日　P23 同模板留出评估完成。<br>12 月 26 日　P24 主集完成，绑定扩展尚在评测。<br>12 月 27 日　复算原图，核对历史步序，验证 P25 打包及读取器恢复，核对三档答案覆盖与编码分配。<br>12 月 27 日　重新解码多任务开发原图，比较换题与换噪声的影响，复核断点重跑差异。<br>12 月 27 日　复核 P22 两组模型、等噪声迷宫对照和首档 256 题的逐任务曝光。<br>12 月 27 日　拆解 P24 换号表现、P25 反转题构成与历史同题读取耗时。<br>12 月 27 日　核对代码题中的整数曝光，复算分批编码、评估预算与断点容量。<br>12 月 28 日　核对 P24 数字角色、P20 局部损失和训练路线组合覆盖。<br>12 月 28 日　核对连续训练预算、跨档复用和 P25 训练窗口的题面构成。<br>12 月 28 日　按题号和读取位置复算三份历史训练日志的逐题损失。<br>12 月 29 日　确认绑定扩展被抢占，核对缓存清单并更新历史用量。</p></section>
 <footer><a href="./#start">复核与接手</a><a href="metrics.json">查看汇总数据</a><a href="./#team">团队分工</a></footer></main></body></html>"""
 (root/'research.html').write_bytes(page.encode())

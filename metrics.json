@@ -2227,7 +2227,15 @@
     0,
     241
   ],
-  "all_historical_gpu_hours": 103.363333,
+  "binding_counts": [
+    192,
+    292,
+    1440,
+    146,
+    574,
+    142
+  ],
+  "all_historical_gpu_hours": 104.917778,
   "historical_jobs": 57,
   "forecast": [
     [
@@ -2255,7 +2263,7 @@
     27.4,
     22.18
   ],
-  "history_gpu_hours": 14.01,
+  "history_gpu_hours": 15.564444,
   "p19e_loss": [
     0.1741794,
     0.1179653,
