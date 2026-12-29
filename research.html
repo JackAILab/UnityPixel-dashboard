@@ -48,7 +48,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 .winbar span{margin-bottom:10px}.winbar i{width:72%;background:#6e92ec;border-radius:3px 3px 0 0}.winbar:hover i{background:#3157bb}
 .passrow{display:flex;gap:6px;flex-wrap:wrap}.passcount{color:#066755;padding:5px 8px;border-radius:6px;background:#e5f5ef;font-size:14px;font-variant-numeric:tabular-nums}
 </style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#sign">换号结果</a><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#latency">读取耗时</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
-<header><span class="tag">研究进度　/　2026-12-29 11:01 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
+<header><span class="tag">研究进度　/　2026-12-29 11:27 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 144 对题中，只有 1 对两题都正确。125 对题的两页都能读出合法候选程序，其中 123 对仍在计算同一个函数。</p>
 <div class="jump"><a href="#pass-trends">逐题损失 ↓</a><a href="#input-windows">训练窗口 ↓</a><a href="#memory">训练显存 ↓</a><a href="#movements">损失升降 ↓</a><a href="#file-cost">开档实测 ↓</a><a href="#seed-bounds">代码题分差 ↓</a><a href="#step-coverage">拆分步数 ↓</a><a href="#weighted-inputs">指令线索 ↓</a><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
 <section id="sign"><small>历史 H3 · P24 主集 · 12 组数字 × 4 次采样 × 3 个模型</small><h2>每一格是一对加减题</h2>
@@ -346,9 +346,10 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 <section id="draft-codec"><small>P26 · 本地 H.264 往返 · 无模型推理</small>
 <h2>擦掉进位字符后，画面还能区分原标记吗？</h2>
 <p>四道题各配四种进位标记和一张空白页。每段视频含一帧题面和 157 帧草稿。读回与擦空统计抽查的 64 帧。另逐帧比较同一题的四种标记，只要擦除后仍有像素不同，就计一次，分母为 4 × 157。</p>
-<div class="scroll"><table><thead><tr><th>FFmpeg</th><th>量化参数</th><th>读回正确</th><th>擦框后读空</th><th>仍有差异的帧</th><th>外扩后仍有差异的帧</th><th>跨题最近邻拒答</th></tr></thead><tbody><tr><td>7.1</td><td>0</td><td>64/64</td><td>64/64</td><td>0/628</td><td>0/628</td><td>16/16</td></tr><tr><td>7.1</td><td>23</td><td>64/64</td><td>64/64</td><td>628/628</td><td>0/628</td><td>16/16</td></tr><tr><td>9.0.2</td><td>0</td><td>64/64</td><td>64/64</td><td>0/628</td><td>0/628</td><td>16/16</td></tr><tr><td>9.0.2</td><td>23</td><td>64/64</td><td>64/64</td><td>628/628</td><td>0/628</td><td>16/16</td></tr></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>FFmpeg</th><th>量化参数</th><th>读回正确</th><th>擦框后读空</th><th>仍有差异的帧</th><th>外扩后仍有差异的帧</th><th>两位合判拒答</th><th>第一位答对</th><th>第二位答对</th></tr></thead><tbody><tr><td>7.1</td><td>0</td><td>64/64</td><td>64/64</td><td>0/628</td><td>0/628</td><td>16/16</td><td>0/16</td><td>0/16</td></tr><tr><td>7.1</td><td>23</td><td>64/64</td><td>64/64</td><td>628/628</td><td>0/628</td><td>16/16</td><td>0/16</td><td>16/16</td></tr><tr><td>9.0.2</td><td>0</td><td>64/64</td><td>64/64</td><td>0/628</td><td>0/628</td><td>16/16</td><td>0/16</td><td>0/16</td></tr><tr><td>9.0.2</td><td>23</td><td>64/64</td><td>64/64</td><td>628/628</td><td>0/628</td><td>16/16</td><td>0/16</td><td>16/16</td></tr></tbody></table></div>
 <p>QP 0 沿用当前打包参数，QP 23 是有损压力测试。QP 23 擦框后，模板读为空白，同一道题的画面仍有差异。擦除范围向四周扩大 16 像素后，这批视频的差异消失。</p>
-<p class="note">画面不同能否用来识别标记？追加的最近邻检查只看第一张草稿帧字符框外 16 像素内的亮度，以其他三题为参照。所有样本都出现不同标记并列，无法唯一判断。这项检查不涉及模型潜变量。</p></section>
+<p class="note">最后三列用另外三道题的草稿作参照，比较字符框外 16 像素内的亮度。最近邻对完整标记全部并列，但在 QP 23 下，局部信息仍足以读出第二位，也就是十位向百位的进位。第一位全部拒答。</p>
+<p class="note">按首个草稿帧、其余 156 帧合计或全部 157 帧合计，结果一致。编码前擦空或解码后外扩 16 像素时，两位都无法唯一判定。仅测试四个固定题面，未测模型潜变量。</p></section>
 <section id="unseen-sums"><small>P26 · 采样回放 · 无新增训练</small>
 <h2>训练规模增加后，哪些题组还能避开已读答案？</h2>
 <p>另做 40 组，逐页保留两个加数的个位、答案位数和换序方式，选题时排除 4,096 题档的全部加法答案。每个单元格统计五个采样种子下，组内三个答案都没有被读到的共同组数，分母均为 40。</p>
