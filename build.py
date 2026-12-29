@@ -253,6 +253,8 @@ rsv_d,rsv_d_unit,rsv_e,rsv_unit,rsv_gap=m['cycle']['reserve']
 assert rsv_d_unit==0
 refill_size,refill_groups,refill_delta=m['cycle']['refill']
 assert refill_size==rsv_gap and refill_groups==40 and refill_delta==m['cycle']['distance'][0][2]
+draft_table=table(["开发题","页数","擦空","仅进位","仅列和末位","末位与进位","末位查表实得"],
+                  [[label,*map(str,a)] for label,a in zip(["基础进位","同余双生","同和改写","跨档留出题"],m['cycle']['draft'],strict=True)])
 distance_table=table(["补题方式","绝对差总和","最大绝对差","绝对差中位数","绝对差 P95","不同答案数","单一答案最高题数","同答案题对数"],
                      [[label,*[f'{v:,}' for v in values]] for label,values in
                       zip(['低频答案优先','绝对差最小','同距离下压低峰值','每个答案至多 38 题'],m['cycle']['distance'],strict=True)])
@@ -767,6 +769,12 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p>共 40 组、320 张题面。用两个种子模拟，假定每页都写本组最常见的和，能答对 320/640 页，同和题对也能全部通过，却没有一组八页全对。</p>
 {same_table}
 <p class="note">新题的加数对没有出现在已核对的训练和开发清单中，但 120 种答案全在本地训练池里。按种子 42 回放采样计划，五份计划中三个答案都未出现的共同子集仅 3 组，且全是四位数答案。表中统计计划读取的答案数，尚未训练。</p></section>
+<section id="draft-leakage"><small>P26 · 标准运算构造的草稿 · 无模型预测</small>
+<h2>只看草稿能还原多少道加法题的答案？</h2>
+<p>每列先把两个数字相加，不计前一列的进位。只要再给出三个进位标记，就能用各列和的末位还原全部 976 页答案，无需查看原题。</p>
+<p>从“擦空”到“末位与进位”列，按相同草稿分组后选组内最常见的答案，得到该题集内的答对页数上限。末列只用 25,000 道训练题建立末位查表，再对开发题计分。</p>
+{draft_table}
+<p class="note">打乱进位也可能没有改变草稿。在后两套题中，分别枚举同组不同题的 1,920 种配对，排除单纯换序后，仍各有 1,728 对进位完全相同。</p></section>
 <section id="unseen-sums"><small>P26 · 采样回放 · 无新增训练</small>
 <h2>训练规模增加后，哪些题组还能避开已读答案？</h2>
 <p>另做 40 组，逐页保留两个加数的个位、答案位数和换序方式，选题时排除 4,096 题档的全部加法答案。每个单元格统计五个采样种子下，组内三个答案都没有被读到的共同组数，分母均为 40。</p>
