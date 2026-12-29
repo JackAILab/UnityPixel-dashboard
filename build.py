@@ -221,6 +221,7 @@ peak_table=table(['取前','每项入选步数','总损失命中裁剪','视频�
                   for q,n,a,b,x,y in peak['rows']])
 saved_keys,saved_full,saved_resume,saved_valid=m['cycle']['saved_state']
 state_before,state_after,state_valid=m['cycle']['smoke_state']
+slot_total,slot_ok,slot_extra,slot_small,slot_large=m['cycle']['smoke_slots']
 route_total,route_before=diag['reviewed_route']
 up=diag['sign_up']
 motion=table(['输出','题对','符号重心'],[[name,n,f'上移 {v:.3f} px'] for name,(n,v) in
@@ -721,6 +722,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p id="clipping">合看 P21b 和 P22c 的 {repeat_pairs} 对重跑步，前后两次梯度范数均未触发裁剪。可排除这些步跨过裁剪门槛的解释，仍无法确定差异来源。按历史配方和记录的范数推算，16 份训练日志保留的 {kept_steps:,} 步中有 {clipped_steps} 步触发裁剪，其中 {zero_clips} 步学习率为零。</p>
 <p id="clip-pairs">把 16 份日志两两配对，每对只比较共同步号。{combinations_count} 对中有 {same_totals} 对的裁剪次数相同，其中 {different_steps} 对的触发步号不同。两边同时触发的 {joint} 个配对步中，有 {distinct} 个在两路输入中找不到共同题号。各对共用日志，不能当作独立重复。</p>
 <p id="smoke-state">CPU 恢复对照中，连续训练八步与从第六步恢复后再训练两步的结果一致。只改动断点摘要中的计数或类型，旧验证器仍接受了 {state_before} 份错误报告。加入梯度记录和保存状态的交叉检查后，拒绝了其中 {state_after} 份。另有 {state_valid} 组部分参数未收到梯度的正常对照均通过。这里没有使用 H3 权重。</p>
+<p id="smoke-slots">短训恢复时，若一个参数到第八步已累计更新八次，它在后两步都必须收到梯度。对 1 至 8 个优化器槽位的 {slot_total:,} 种计数组合逐一检查，原范围检查多接受了 {slot_extra:,} 种不可能的组合。新检查接受了 {slot_ok:,} 种可达组合，拒绝了其余组合。另在 CPU 上做了 {slot_small} 次小规模恢复和 {slot_large} 次含 628 个标量参数的恢复，两步均与连续更新一致。尚未在四卡上验证。</p>
 <p id="saved-state">另按正式配方合成两份训练归档。现在会核对 {saved_keys} 个适配器张量，并检查第 240 步到第 480 步之间的优化器计数。模拟连续训练时拦下 {saved_full} 份错误摘要，模拟中途恢复时拦下 {saved_resume} 份，后者多测了两种恢复入口错误。两种情形各有 {saved_valid} 份正常对照通过。未执行正式训练。</p>
 <p>真实四卡短训尚未提交。离线演练覆盖 {trials} 个提交场景，重复调用均未触发第二次模拟提交。其中 {recovered} 次在丢失最终回复后，通过核对远端回执副本恢复了模拟作业号。</p><p class="note" id="route-check">另测 {route_total} 个传输审查场景，其中 {route_before} 个在模拟发送前停止。所有外部命令均被拦截，没有提交真实作业。</p></section>
 <section id="peak-overlap"><small>历史 H3 · 16 份日志 · 首路损失与整步梯度</small>
