@@ -251,6 +251,8 @@ exposure=table(['总题数 × 960 步','两侧未见','只见一侧','两侧见�
     [[f'{size:,}',*row] for size,row in zip([256,1024,4096],diag['seen'],strict=True)])
 rsv_d,rsv_d_unit,rsv_e,rsv_unit,rsv_gap=m['cycle']['reserve']
 assert rsv_d_unit==0
+refill_size,refill_groups,refill_delta=m['cycle']['refill']
+assert refill_size==rsv_gap
 unseen_table=table(["计划题数","原组 · 960 步","新组 · 960 步","原组 · 等曝光","新组 · 等曝光"],
                    [[f'{n:,}',*map(str,sizes)] for n,*sizes in m['cycle']['unseen']])
 same_table=table(["计划题数","计划步数","出现过的答案","三个答案均未出现的组"],
@@ -767,7 +769,8 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p>另做 40 组，逐页保留两个加数的个位、答案位数和换序方式，选题时排除 4,096 题档的全部加法答案。每个单元格统计五个采样种子下，组内三个答案都没有被读到的共同组数，分母均为 40。</p>
 {unseen_table}
 <p class="note">等曝光按全池每题平均 7.5 次计算。新组在前三档都满足条件，到 16,384 题档只剩 1 组。完整训练池包含新组的全部 120 种答案。筛选也改变了答案大小的分布，不能把两套题的成绩差直接归因于见过答案。</p>
-<p>离线替换试验中，16,384 题档换了 {rsv_d:,} 道加法题，65,536 题档换了 {rsv_e:,} 道。两档都保留了题数、数字位数和逐列进位，40 组的答案均未读到。后一档有 {rsv_unit} 道替换题的答案个位改变。99,992 题档已用完现有题库，若要保持题数且不重复，还缺 {rsv_gap:,} 道加法题。</p></section>
+<p>离线替换试验中，16,384 题档换了 {rsv_d:,} 道加法题，65,536 题档换了 {rsv_e:,} 道。两档都保留了题数、数字位数和逐列进位，40 组的答案均未读到。后一档有 {rsv_unit} 道替换题的答案个位改变。99,992 题档已用完现有题库，若要保持题数且不重复，还缺 {rsv_gap:,} 道加法题。</p>
+<p>另做了一份合成方案，补入 {refill_size:,} 道新题后，最大档也能留出全部 {refill_groups} 组。每道新题都保留了两个加数的个位、加数与和的位数以及逐列进位，但新旧答案之差的绝对值中位数达到 {refill_delta}。答案大小的变化可能影响比较。此方案只做了离线回放。</p></section>
 {carry_html}
 {route_section}
 <section id="coverage"><small>离线训练清单 · 固定 12 道迷宫开发题</small><h2>有几道新迷宫能沿用训练中的路线？</h2>
