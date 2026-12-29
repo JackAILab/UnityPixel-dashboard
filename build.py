@@ -269,6 +269,9 @@ unseen_table=table(["计划题数","原组 · 960 步","新组 · 960 步","原�
 same_table=table(["计划题数","计划步数","出现过的答案","三个答案均未出现的组"],
                  [[f'{n:,}',f'{steps:,}',f'{seen}/120',f'{left}/40']
                   for n,steps,seen,left in m['cycle']['same_sum']])
+copy_columns_table=table(["实验","复制训练题","复制曝光","同列见过","同列未见","整页通过"],
+                         [[name,u,n,f'{a}/{b}',f'{x}/{y}',f'{p}/{q}']
+                          for name,(u,n,a,b,x,y,p,q) in zip(('P20a','P20c','P20d','P22c','P22e'),m['cycle']['copy_columns'],strict=True)])
 scene_pixels_table=table(["实验","模板命中","重排均值（行）","同种子复用","交叉种子复用"],
                          [[name,f'{a}/192',f'{b/100:.2f}',f'{x/100:.2f}%',f'{y/100:.2f}%']
                           for name,(a,b,x,y) in zip(('P20c','P20d','P21c'),m['cycle']['scene_pixels'],strict=True)])
@@ -770,6 +773,12 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <div class="range"><span>先编码 {stat(f'{encode:,}')} 条</span><span>推迟 {stat(f'{later:,}')} 条</span></div>
 <p>已缓存的题可覆盖其中 {stat(hit)} 道。为让四个编码进程的分片都满四条，首次编码还会包含 {stat(padding)} 条暂时用不到的记录。按历史速率，推迟的工作约合 {stat(f'{low:.2f}–{high:.2f}')} GPU 小时。若继续扩量，仍需补齐。</p></div></div>
 <p class="note">第 961 步两套索引就会读到不同题目。不能延长短索引训练，也不能跨索引恢复。真实潜变量和 GPU 速度尚未核验。</p></section>
+<section id="copy-columns"><small>历史 H3 · 复制题 · 训练曝光与生成结果</small>
+<h2>训练时没在这一列见过的字符，还能抄对吗？</h2>
+<p>五个模型都见过开发题所用的全部字符。按每个模型实际读过的复制训练题区分列位置，14 个字符逐列比较，缺字算错。每个模型回答相同的 12 道题，各采样两次或四次。整页通过还要求正文完整、没有多余字符且带 STOP。</p>
+{copy_columns_table}
+<p>同列未见的 1,086 个位置有 1,070 个正确。只看五个模型共同的前两轮，仍有 744/760 个正确。整页失败 11 次，其中 8 次来自同一道题。样本重复且错误集中，不能把两列准确率之差解释为训练收益。</p>
+<p class="note">另做 CPU 图像对照。把题面第二行上移 96 像素，配上固定页脚，可以逐像素还原 12/12 张开发答案图。这个版式允许直接搬运笔画，原题高分不足以判断模型能否处理新字形或位置变化。</p></section>
 <section id="scene-objects"><small>历史 H3 · 场景开发题 · 无新增推理</small>
 <h2>能写出四行，能认对物体吗？</h2>
 <p>题目要求从左到右，每行写一种颜色和形状。复读 11 个模型共 360 页，全部带 STOP，前四行中没有一行完整写对词表中的颜色与形状组合。相同 OCR 在 12 张标准答案图上均能读对正文和页脚。</p>
