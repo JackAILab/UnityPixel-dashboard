@@ -48,7 +48,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 .winbar span{margin-bottom:10px}.winbar i{width:72%;background:#6e92ec;border-radius:3px 3px 0 0}.winbar:hover i{background:#3157bb}
 .passrow{display:flex;gap:6px;flex-wrap:wrap}.passcount{color:#066755;padding:5px 8px;border-radius:6px;background:#e5f5ef;font-size:14px;font-variant-numeric:tabular-nums}
 </style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#sign">换号结果</a><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#latency">读取耗时</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
-<header><span class="tag">研究进度　/　2026-12-29 16:27 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
+<header><span class="tag">研究进度　/　2026-12-29 16:59 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 144 对题中，只有 1 对两题都正确。125 对题的两页都能读出合法候选程序，其中 123 对仍在计算同一个函数。</p>
 <div class="jump"><a href="#pass-trends">逐题损失 ↓</a><a href="#input-windows">训练窗口 ↓</a><a href="#memory">训练显存 ↓</a><a href="#movements">损失升降 ↓</a><a href="#file-cost">开档实测 ↓</a><a href="#seed-bounds">代码题分差 ↓</a><a href="#step-coverage">拆分步数 ↓</a><a href="#weighted-inputs">指令线索 ↓</a><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
 <section id="sign"><small>历史 H3 · P24 主集 · 12 组数字 × 4 次采样 × 3 个模型</small><h2>每一格是一对加减题</h2>
@@ -340,7 +340,8 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 <p>固定 P20d 的一页，配上 P22e 用同一种子生成的另外三道题，再把这三题分别换到其他采样轮次。表中分母为全部比较次数。最后一列统计出现该现象的种子数。</p>
 <div class="scroll"><table><thead><tr><th>套件</th><th>两页都出现的情况</th><th>同种子</th><th>换轮</th><th>涉及种子</th></tr></thead><tbody><tr><td>P17</td><td>语法错误</td><td>0/144</td><td>5/432</td><td>0/12</td></tr><tr><td>P17</td><td>语法报错行列相同</td><td>0/144</td><td>1/432</td><td>0/12</td></tr><tr><td>P17</td><td>语法错误且遮去数字后同形</td><td>0/144</td><td>0/432</td><td>0/12</td></tr><tr><td>P23</td><td>语法错误</td><td>36/288</td><td>67/864</td><td>3/24</td></tr><tr><td>P23</td><td>语法报错行列相同</td><td>36/288</td><td>4/864</td><td>3/24</td></tr><tr><td>P23</td><td>语法错误且遮去数字后同形</td><td>3/288</td><td>0/864</td><td>1/24</td></tr></tbody></table></div>
 <p>P23 两页同时有语法错误的 36 次比较全部集中在三个种子，涉及 24 张不同的生成页。每次两页的解析报错位置相同，与各自答案相比，最先出现差异的位置和字符也相同。但将连续数字换成占位符后，全文相同的只有 3 次。</p>
-<p class="note">逐次删去一个种子，同种子的语法共错率始终高于换轮。事后同时去掉这三个种子，方向就反过来。P17 没有复现这组结果。图像生成和文字识别都可能引入错误，原始评分和评测种子保持不变。</p></section>
+<p class="note">逐次删去一个种子，同种子的语法共错率始终高于换轮。事后同时去掉这三个种子，方向就反过来。P17 没有复现这组结果。图像生成和文字识别都可能引入错误，原始评分和评测种子保持不变。</p>
+<div><p id="code-cell">为检查文字识别的影响，复看这 24 页与标准答案最先不同的字格。四种替代读法都保留原来错字的有 16 页。允许字形移动并调节对比度后，有 3 页在这一格读回了目标字符。用同一规则重读整页，3 页通过语法检查，2 页通过完整评分。另 84 张对照图的整页通过与否均未变。这个事后检查不改变历史成绩。</p></div></section>
 <section id="copy-columns"><small>历史 H3 · 复制题 · 训练曝光与生成结果</small>
 <h2>训练时没在这一列见过的字符，还能抄对吗？</h2>
 <p>五个模型都见过开发题所用的全部字符。按每个模型实际读过的复制训练题区分列位置，14 个字符逐列比较，缺字算错。每个模型回答相同的 12 道题，各采样两次或四次。整页通过还要求正文完整、没有多余字符且带 STOP。</p>
