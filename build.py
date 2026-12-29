@@ -671,6 +671,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p>两组各 192 题，独立初始化，使用相同的初始参数。离线回放确认每题 5 次，逐步目标页一致。开发集共 128 题、64 对，主指标按 6 个数字块等权统计整组正确率。</p>
 <p>在 P24 主集加减指令对中，共用噪声时有 {reuse_same} 对合法候选复用同一表达式。交叉换种子后仍有 {reuse_cross} 对复用。分母只含双页合法的候选对，分别来自 144 和 432 次配对。</p>
 <p class="note" id="interruption">缓存清单中有 {m['binding_counts'][0]} 张输入和 {m['binding_counts'][1]} / {m['binding_counts'][2]:,} 张生成页。已成对保存 {m['binding_counts'][3]} 组，还缺 {m['binding_counts'][4]} 组，其中首种子缺 {m['binding_counts'][5]} 组。未发布完整归档，暂无绑定分数。</p>
+<p class="note" id="adapter-check">{m['verified_adapters'][0]} 份推理权重均与主集一致。逐份核对完整摘要和评估器抽查的共 {m['verified_adapters'][1]} 个位置。归档缺少优化器和 EMA，无法从中恢复训练。</p>
 <details class="context" id="selection"><summary>为什么绑定扩展要保留全部题对？</summary>
 <p>仅检查绑定扩展的输入。如果只保留同一编码进程内正负号均衡的题对，原来的 {stat(all_pairs)} 对只剩 {stat(retained)} 对。按数字分组，{stat(empty)} 组全部丢失，{stat(full)} 组全部留下，{stat(partial)} 组只剩一半。</p>
 <p>在这几组中，目标符号分别与指令中先提及哪个变量（{stat(mention)} 组）、定义时的变量名顺序（{stat(names)} 组）或第一个定义中的符号（{stat(symbol)} 组）完全对应。筛选后只看这些线索也能区分正负，因此保留全部题对做主分析。这里没有使用模型的生成答案。</p></details>

@@ -2235,6 +2235,11 @@
     574,
     142
   ],
+  "verified_adapters": [
+    3,
+    96,
+    12478093701
+  ],
   "all_historical_gpu_hours": 104.917778,
   "historical_jobs": 57,
   "forecast": [
