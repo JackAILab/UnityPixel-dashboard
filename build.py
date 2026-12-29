@@ -271,6 +271,8 @@ same_table=table(["计划题数","计划步数","出现过的答案","三个答�
                   for n,steps,seen,left in m['cycle']['same_sum']])
 cp_q,cp_n,cp_g,cp_a,cp_at,cp_b,cp_bt,cp_c,cp_ct,cp_d,cp_dt=m['cycle']['copy_shift']
 cc_n,cc_same,cc_hit,cc_syntax,cc_pass,cc_control=m['cycle']['code_cell']
+p25_reader_table=table(["错误分布与读法","通过页 / 128","联对 / 64","全对组 / 8"],
+                       [[name,*line] for name,line in zip(["集中 · 原读法","分散 · 原读法","集中 · 复读","分散 · 复读"],m['cycle']['p25_reader'],strict=True)])
 p24_reader_table=table(["题型","页数","原通过","复读通过","转对","转错"],
                        [[name,*line] for name,line in zip(["原题","等价改写","变更运算","答案重建"],m['cycle']['p24_reader'],strict=True)])
 code_reader_table=table(["套件","页数","原通过","复读通过","转对","转错"],
@@ -822,6 +824,12 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 {p24_reader_table}
 <p>换运算的 576 页中，多读对了 1 页减法，出现在首轮。与它配对的原题在两种读法下都答错。原题与新题同时通过的仍只有 1 对，首轮仍为 0/144 对。</p>
 <p class="note">换运算后仍写原函数的页数从 236 增至 245。首轮单看新题从 0 页增至 1 页，计入全部轮次。沿用原评分，这次复读没有新增模型输出。</p></section>
+<section id="p25-reader"><small>P25 · 合成图片对照 · 无模型预测</small>
+<h2>两边各错四页，为什么整组得分不同？</h2>
+<p>从标准答案图出发，每边改动 4 页，每页只把一个字符向右、向下各移两像素，墨色减半。首行、第二行、结束标记分别试一次，三次得到相同的计数。表中列出每次的结果。</p>
+{p25_reader_table}
+<p>集中时，4 页落在 2 个反转对里。分散时，每页各占一对，分属 4 组。每对要两页都正确，每组要 16 页全对。两边单页通过数相同，分散的一边少通过 2 对、2 组。</p>
+<p class="note">按六个数字块等权，分散减集中，整组差为 −2/12，联对差为 −2/96。两边统一换用整页复读后，两项差值都回到零。这组模拟只检验评分对识别错误位置的敏感性。</p></section>
 <section id="copy-columns"><small>历史 H3 · 复制题 · 训练曝光与生成结果</small>
 <h2>训练时没在这一列见过的字符，还能抄对吗？</h2>
 <p>五个模型都见过开发题所用的全部字符。按每个模型实际读过的复制训练题区分列位置，14 个字符逐列比较，缺字算错。每个模型回答相同的 12 道题，各采样两次或四次。整页通过还要求正文完整、没有多余字符且带 STOP。</p>
