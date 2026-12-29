@@ -79,6 +79,13 @@ condition_labels=['赋值变量顺序','首个值的符号','指令变量顺序'
 condition_table=table(['变化条件','Aligned 训练对','Mixed 训练对','Aligned 覆盖','Mixed 覆盖'],
                       [[label,a,b,f'{c}/64',f'{d}/64'] for label,(a,b,c,d) in
                        zip(condition_labels,m['cycle']['axes_coverage'],strict=True)])
+def gap_rate(hits,total):
+    if 0<total-hits<total/10000:
+        return '>99.99%'
+    return f'{hits/total:.2%}'
+gap_table=table(["训练题数","每遍步数","接近一遍 · 原","接近一遍 · 整遍打乱","偏离步数 · 原","偏离步数 · 整遍打乱"],
+                [[f'{n:,}',f'{length:,}',gap_rate(a,q),gap_rate(b,q),f'{x/q:,.1f}',f'{y/q:,.1f}']
+                 for n,length,q,a,b,x,y in m['cycle']['scale_gaps']])
 pair_rows=m['cycle']['batch_repeats']
 _,pair_total,pair_repeat,_,pair_left,pair_changed=pair_rows[-1]
 batch_table=table(['训练题数','合计步数','原重复步','8 步内剩余','32 步内剩余','32 步内改动'],
@@ -762,6 +769,12 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p>用合成张量回放四个读取器，共读取 {a['reads']:,} 次。扣除序列并行副本后有 {a['logical']:,} 次逻辑曝光。各有一半题目出现 7 次和 8 次，在第 {'、'.join(map(str,a['restarts']))} 步重启后题序一致。</p></div></div></section>
 <div class="grid" id="scale"><article id="coverage-steps"><small>CPU 采样回放 · 全局批量 2</small><h2>不同规模的样本覆盖</h2>{scale}<p>“新见”按本档读到、上一档没有读到的题目计。直接使用嵌套前缀时，4,096 到 99,992 四档的前 960 步题序完全相同。表中按任务内重排后的顺序统计。训练池来自本地交接重建，待与发布版本比对。4,096 题按任务堆叠时有三类零曝光，交错后五类均被读到。</p></article>
 <article id="compute"><small>按历史四卡吞吐估算</small><h2>固定步数与等平均曝光</h2>{budget}<p>仅估算预编码和训练开销。每题平均 7.5 次时，4,096 题需 15,360 步。先验证 256 和 1,024 两档，按独立开发收益和真实卡时决定下一档。</p></article></div>
+<section id="scale-gaps"><small>CPU 采样回放 · 五个种子 · 无模型训练</small>
+<h2>同一道题隔多少步再次出现？</h2>
+<p>每步分两路各读一题。每路缓冲 256 题，与每路一次打乱整遍做对照。下表汇总前七个完整遍次，另算末尾半遍。间隔落在一遍步数的 90% 至 110% 之间，记为接近一遍。偏离是间隔与一遍步数之差的绝对值，再取平均。</p>
+{gap_table}
+<p>最大档每遍 49,996 步。原缓冲下，2,999,760 次重复曝光的间隔全部接近一遍。整遍打乱时只有 570,571 次接近一遍。65,536 题档在原缓冲下也有 7 次落在范围外。</p>
+<p class="note">固定只跑 960 步时，4,096 题及以上各档都还没有重复读题。扩大缓冲会改变短程读到的题目，这些间隔无法说明哪种顺序训练效果更好。</p></section>
 <section id="batch-repeats"><small>CPU 采样回放与交换模拟 · 每题平均出现 7.5 次 · 未训练</small>
 <h2>同两道题会反复出现在一个更新步里吗？</h2>
 <p>每步读两道题。两道题的编号与先前某一步完全相同，就记一个重复步。每个种子单独计数，再合计五次回放。最大档共 {pair_total:,} 步，其中 {pair_repeat:,} 步重复，占 {pair_repeat/pair_total:.3%}。</p>
