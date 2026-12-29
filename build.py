@@ -42,6 +42,9 @@ budget=table(['题数','更新步数','估算 GPU 小时'],[[f'{n:,}',f'{s:,}',f
 p17=table(['训练题','更新步数','P17 首采'],[[n,s,ratio([a,b])] for n,s,a,b in m['p17_scale']])
 multi=table(['代码','复制','加法','迷宫','场景'],[list(map(ratio,m['p20d_primary']))])
 status={'PLANNED':'待训练','SUBMITTED':'已提交','PENDING':'排队中','RUNNING':'训练中','FAILED':'失败','PREEMPTED':'已被抢占','COMPLETED':'待复核','UNKNOWN':'待核实','VERIFIED':'已复核','TIMEOUT':'超时'}
+first_table=table(['模型','单页正确','可解析','单页候选','双页正确','双页写反','复用同式','候选不全'],[
+    [name,f'{correct}/192',f'{parsed}/192',f'{valid}/192',both,rev,same,bad]
+    for name,(correct,parsed,valid,both,rev,same,bad) in zip(('P19d2','P19e','P22e'),m['first_seed'],strict=True)])
 code,month,day,hour,minute,pages,elapsed=m['continuation']
 when=f'{month} 月 {day} 日 {hour:02}:{minute:02}'
 live_status={**status,'RUNNING':'推理中','CANCELLED':'已取消','NODE_FAIL':'节点故障'}[state['binding']]
@@ -673,13 +676,18 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 {stroke_html}
 {role_section}
 {span_html}
+<section id="binding-first"><small>P24 绑定扩展 · 首种子临时读数 · 真实推理</small>
+<h2>反转指令后，288 对里有多少对能比较符号？</h2>
+<p>没有一对。576 张末页都能读到结束标记，但只有 20 张能解析成规定的表达式，其中 8 张写出了候选函数。8 张分散在不同题对，无法根据这批结果判断模型能否跟随反转指令。</p>
+{first_table}
+<p class="note">每个模型用相同的 96 对题。每对只反转指令，数字和噪声固定。候选要求乘数和常数绝对值正确。末四列互斥，每行共 96 对。复用同式只统计两页都写出候选却给出同一函数的情况。读取中断缓存时保留全部失败页，完整归档尚待复核。</p></section>
 <section id="p25"><div class="row"><h2>P25 · 指令反转配对</h2><small>绑定续评 · {live_status}</small></div>{armtable}
 <p>两组各 192 题，独立初始化，使用相同的初始参数。离线回放确认每题 5 次，逐步目标页一致。开发集共 128 题、64 对，主指标按 6 个数字块等权统计整组正确率。</p>
 <p>在 P24 主集加减指令对中，共用噪声时有 {reuse_same} 对合法候选复用同一表达式。交叉换种子后仍有 {reuse_cross} 对复用。分母只含双页合法的候选对，分别来自 144 和 432 次配对。</p>
 <p id="p25-source">P25 启动前核对了 {m['source_counts'][0]} 份源码，其中 {m['source_counts'][1]} 份与冻结版本一致。在本机模拟三个候选包的文件替换后，每个包有 {m['source_counts'][2]} 份一致。再还原调用文件和启动器，仍有 {m['source_counts'][3]} 处差异，涉及数据读取和训练配置检查。尚未开始两臂训练。</p>
 <p id="p25-import">在 Windows 本机单独验证了 {m['source_counts'][4]} 份配置，其中三份预编码配置内容相同。每份都在 {m['source_counts'][5]} 次独立检查中通过解析和模型配置校验。因本机缺少文件锁模块 fcntl，成功导入公共入口的配置有 {m['source_counts'][6]} 份。集群环境仍待核验。</p>
 <p id="continuation">{when} 核对。{binding_detail}上次抢占后核验了 389 对完整输出，本次只补余下 331 对。含历史作业累计至少 {109.710+elapsed/900:.3f} GPU 小时。此次评测不更新模型权重，暂无正式评分。</p>
-<p class="note" id="interruption">原作业被抢占时，缓存清单中有 {m['binding_counts'][0]} 张输入和 {m['binding_counts'][1]} / {m['binding_counts'][2]:,} 张生成页。已按生成次序保存 {m['binding_counts'][3]} 组，还缺 {m['binding_counts'][4]} 组，其中首种子缺 {m['binding_counts'][5]} 组。未发布完整归档，暂无绑定分数。</p>
+<p class="note" id="interruption">原作业被抢占时，缓存清单中有 {m['binding_counts'][0]} 张输入和 {m['binding_counts'][1]} / {m['binding_counts'][2]:,} 张生成页。已按生成次序保存 {m['binding_counts'][3]} 组，还缺 {m['binding_counts'][4]} 组，其中首种子缺 {m['binding_counts'][5]} 组。当时未发布完整归档。</p>
 <p class="note" id="adapter-check">{m['verified_adapters'][0]} 份推理权重均与主集一致。逐份核对完整摘要和评估器抽查的共 {m['verified_adapters'][1]} 个位置。归档缺少优化器和 EMA，无法从中恢复训练。</p>
 <details class="context" id="binding-budget"><summary>第一次续评前，如何估算 {m['binding_counts'][4]} 组的耗时？</summary>
 <p>历史观测中，{m['binding_budget'][0]:,} 秒新增 {m['binding_budget'][1]} 页，平均每两页 {m['binding_budget'][2]:.2f} 秒。用主集三次续评轮流留出一次检验，按这段速度估时的平均绝对误差为 {m['binding_budget'][4]} 秒，按纯生成耗时估算为 {m['binding_budget'][3]} 秒。两种估算都用另外两次校准固定开销。</p>

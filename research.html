@@ -48,7 +48,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 .winbar span{margin-bottom:10px}.winbar i{width:72%;background:#6e92ec;border-radius:3px 3px 0 0}.winbar:hover i{background:#3157bb}
 .passrow{display:flex;gap:6px;flex-wrap:wrap}.passcount{color:#066755;padding:5px 8px;border-radius:6px;background:#e5f5ef;font-size:14px;font-variant-numeric:tabular-nums}
 </style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#sign">换号结果</a><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#latency">读取耗时</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
-<header><span class="tag">研究进度　/　2026-12-30 05:20 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
+<header><span class="tag">研究进度　/　2026-12-30 05:42 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 144 对题中，只有 1 对两题都正确。125 对题的两页都能读出合法候选程序，其中 123 对仍在计算同一个函数。</p>
 <div class="jump"><a href="#pass-trends">逐题损失 ↓</a><a href="#input-windows">训练窗口 ↓</a><a href="#memory">训练显存 ↓</a><a href="#movements">损失升降 ↓</a><a href="#file-cost">开档实测 ↓</a><a href="#seed-bounds">代码题分差 ↓</a><a href="#step-coverage">拆分步数 ↓</a><a href="#weighted-inputs">指令线索 ↓</a><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
 <section id="sign"><small>历史 H3 · P24 主集 · 12 组数字 × 4 次采样 × 3 个模型</small><h2>每一格是一对加减题</h2>
@@ -89,13 +89,18 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 <details class="context"><summary>这些字母会随 OCR 读法变化吗？</summary>
 <p>用灰度、二值化和微移取样框等 <b class="trial">11</b> 种读法复查原图。上述 <b class="trial">24</b> 页在固定字符格中都读到了相同字母，整行都不变的有 <b class="trial">12</b> 页。仅改变读法，没有一道原来答错的西语题变成正确。</p>
 <p>只在原解析失败时查找恰好一段可去掉的字母，不动数字、变量和符号。再比对函数系数。去除空白后，这些结果与同数字、同种子的原模板输出完全相同。两种问法本来就要求同一函数，仍需通过反转题检验指令响应。</p></details></section>
+<section id="binding-first"><small>P24 绑定扩展 · 首种子临时读数 · 真实推理</small>
+<h2>反转指令后，288 对里有多少对能比较符号？</h2>
+<p>没有一对。576 张末页都能读到结束标记，但只有 20 张能解析成规定的表达式，其中 8 张写出了候选函数。8 张分散在不同题对，无法根据这批结果判断模型能否跟随反转指令。</p>
+<div class="scroll"><table><thead><tr><th>模型</th><th>单页正确</th><th>可解析</th><th>单页候选</th><th>双页正确</th><th>双页写反</th><th>复用同式</th><th>候选不全</th></tr></thead><tbody><tr><td>P19d2</td><td>2/192</td><td>13/192</td><td>8/192</td><td>0</td><td>0</td><td>0</td><td>96</td></tr><tr><td>P19e</td><td>0/192</td><td>0/192</td><td>0/192</td><td>0</td><td>0</td><td>0</td><td>96</td></tr><tr><td>P22e</td><td>0/192</td><td>7/192</td><td>0/192</td><td>0</td><td>0</td><td>0</td><td>96</td></tr></tbody></table></div>
+<p class="note">每个模型用相同的 96 对题。每对只反转指令，数字和噪声固定。候选要求乘数和常数绝对值正确。末四列互斥，每行共 96 对。复用同式只统计两页都写出候选却给出同一函数的情况。读取中断缓存时保留全部失败页，完整归档尚待复核。</p></section>
 <section id="p25"><div class="row"><h2>P25 · 指令反转配对</h2><small>绑定续评 · 推理中</small></div><div class="scroll"><table><thead><tr><th>训练组</th><th>状态</th><th>实测进度</th><th>CPU 恢复后回放</th></tr></thead><tbody><tr><td>Aligned</td><td>待训练</td><td>— / 480</td><td>240 步一致</td></tr><tr><td>Mixed</td><td>待训练</td><td>— / 480</td><td>240 步一致</td></tr></tbody></table></div>
 <p>两组各 192 题，独立初始化，使用相同的初始参数。离线回放确认每题 5 次，逐步目标页一致。开发集共 128 题、64 对，主指标按 6 个数字块等权统计整组正确率。</p>
 <p>在 P24 主集加减指令对中，共用噪声时有 123/125 对合法候选复用同一表达式。交叉换种子后仍有 351/361 对复用。分母只含双页合法的候选对，分别来自 144 和 432 次配对。</p>
 <p id="p25-source">P25 启动前核对了 104 份源码，其中 99 份与冻结版本一致。在本机模拟三个候选包的文件替换后，每个包有 100 份一致。再还原调用文件和启动器，仍有 2 处差异，涉及数据读取和训练配置检查。尚未开始两臂训练。</p>
 <p id="p25-import">在 Windows 本机单独验证了 7 份配置，其中三份预编码配置内容相同。每份都在 2 次独立检查中通过解析和模型配置校验。因本机缺少文件锁模块 fcntl，成功导入公共入口的配置有 0 份。集群环境仍待核验。</p>
-<p id="continuation">12 月 30 日 05:19 核对。本次记录到 792 / 1,440 份生成元数据，含复用的 778 份。本次已计 0.514 GPU 小时。上次抢占后核验了 389 对完整输出，本次只补余下 331 对。含历史作业累计至少 110.224 GPU 小时。此次评测不更新模型权重，暂无正式评分。</p>
-<p class="note" id="interruption">原作业被抢占时，缓存清单中有 192 张输入和 292 / 1,440 张生成页。已按生成次序保存 146 组，还缺 574 组，其中首种子缺 142 组。未发布完整归档，暂无绑定分数。</p>
+<p id="continuation">12 月 30 日 05:41 核对。本次记录到 972 / 1,440 份生成元数据，含复用的 778 份。本次已计 1.991 GPU 小时。上次抢占后核验了 389 对完整输出，本次只补余下 331 对。含历史作业累计至少 111.701 GPU 小时。此次评测不更新模型权重，暂无正式评分。</p>
+<p class="note" id="interruption">原作业被抢占时，缓存清单中有 192 张输入和 292 / 1,440 张生成页。已按生成次序保存 146 组，还缺 574 组，其中首种子缺 142 组。当时未发布完整归档。</p>
 <p class="note" id="adapter-check">3 份推理权重均与主集一致。逐份核对完整摘要和评估器抽查的共 96 个位置。归档缺少优化器和 EMA，无法从中恢复训练。</p>
 <details class="context" id="binding-budget"><summary>第一次续评前，如何估算 574 组的耗时？</summary>
 <p>历史观测中，1,399 秒新增 188 页，平均每两页 14.88 秒。用主集三次续评轮流留出一次检验，按这段速度估时的平均绝对误差为 26 秒，按纯生成耗时估算为 145 秒。两种估算都用另外两次校准固定开销。</p>
