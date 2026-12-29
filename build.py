@@ -270,6 +270,9 @@ same_table=table(["计划题数","计划步数","出现过的答案","三个答�
                  [[f'{n:,}',f'{steps:,}',f'{seen}/120',f'{left}/40']
                   for n,steps,seen,left in m['cycle']['same_sum']])
 cp_q,cp_n,cp_g,cp_a,cp_at,cp_b,cp_bt,cp_c,cp_ct,cp_d,cp_dt=m['cycle']['copy_shift']
+code_transfer_table=table(["套件","模型数","页数","同种子","换轮","合并四轮","其他题总体"],
+                          [[name,a,n,*[f'{x/10000:.4f}' for x in scores]]
+                           for name,(a,n,*scores) in zip(["P17 全部","P17 共有","P23 共有"],m['cycle']['code_transfer'],strict=True)])
 code_risk_table=table(["套件","失败页","同种子","换轮","同乘数位数","同题其他轮"],
                       [[name,f'{a}/{n}',*[f'{x/10000:.4f}' for x in scores]]
                        for name,(a,n,*scores) in zip(["P17","P23"],m['cycle']['code_risk'],strict=True)])
@@ -786,6 +789,12 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 {code_risk_table}
 <p>表内小数是 Brier 分数，即估计概率与实际失败标记之间的平均平方误差，越低越好。同种子在两套题上都优于换轮。在 P17 上，按乘数位数相同的其他题估计又比同种子更准。</p>
 <p class="note">P23 中，三道参考题都错时，目标页也错了 92/94 次。题目和种子被反复使用，且 P17 覆盖 11 个模型，P23 只覆盖其中 5 个。这项回顾用于判断错误是否集中，评测仍保留全部预定种子。</p></section>
+<section id="code-transfer"><small>历史 H3 · 跨模型复核 · 沿用相同生成页</small>
+<h2>换成其他模型，种子还能提示错误吗？</h2>
+<p>这次排除目标模型的所有输出，也排除其他模型对目标题的回答。用其他模型答另外三道题的失败比例估计风险。下表列出 Brier 分数，越低越好。合并四轮先把四次采样合在一起估计概率，换轮则分别计分后求平均。</p>
+{code_transfer_table}
+<p>只比较两套题共有的五个模型时，同种子都略优于换轮，但都不及合并四轮。每次删去一个模型重新计算，删去 P20d 或 P22e 都会使同种子与换轮的排名颠倒。</p>
+<p class="note">在共有的五个模型中，每次只用一个其他模型作参考。每套题的 20 个有方向的组合中，都只有 P20d 与 P22e 互相参考的两个方向能从同种子中获益。保留预定的评测种子，不能据此判定某个种子对所有模型都难。</p></section>
 <section id="copy-columns"><small>历史 H3 · 复制题 · 训练曝光与生成结果</small>
 <h2>训练时没在这一列见过的字符，还能抄对吗？</h2>
 <p>五个模型都见过开发题所用的全部字符。按每个模型实际读过的复制训练题区分列位置，14 个字符逐列比较，缺字算错。每个模型回答相同的 12 道题，各采样两次或四次。整页通过还要求正文完整、没有多余字符且带 STOP。</p>

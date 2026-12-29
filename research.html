@@ -48,7 +48,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 .winbar span{margin-bottom:10px}.winbar i{width:72%;background:#6e92ec;border-radius:3px 3px 0 0}.winbar:hover i{background:#3157bb}
 .passrow{display:flex;gap:6px;flex-wrap:wrap}.passcount{color:#066755;padding:5px 8px;border-radius:6px;background:#e5f5ef;font-size:14px;font-variant-numeric:tabular-nums}
 </style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#sign">换号结果</a><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#latency">读取耗时</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
-<header><span class="tag">研究进度　/　2026-12-29 15:27 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
+<header><span class="tag">研究进度　/　2026-12-29 15:57 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 144 对题中，只有 1 对两题都正确。125 对题的两页都能读出合法候选程序，其中 123 对仍在计算同一个函数。</p>
 <div class="jump"><a href="#pass-trends">逐题损失 ↓</a><a href="#input-windows">训练窗口 ↓</a><a href="#memory">训练显存 ↓</a><a href="#movements">损失升降 ↓</a><a href="#file-cost">开档实测 ↓</a><a href="#seed-bounds">代码题分差 ↓</a><a href="#step-coverage">拆分步数 ↓</a><a href="#weighted-inputs">指令线索 ↓</a><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
 <section id="sign"><small>历史 H3 · P24 主集 · 12 组数字 × 4 次采样 × 3 个模型</small><h2>每一格是一对加减题</h2>
@@ -329,6 +329,12 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 <div class="scroll"><table><thead><tr><th>套件</th><th>失败页</th><th>同种子</th><th>换轮</th><th>同乘数位数</th><th>同题其他轮</th></tr></thead><tbody><tr><td>P17</td><td>272/528</td><td>0.1313</td><td>0.2047</td><td>0.1106</td><td>0.1532</td></tr><tr><td>P23</td><td>116/480</td><td>0.0481</td><td>0.1526</td><td>0.0850</td><td>0.1185</td></tr></tbody></table></div>
 <p>表内小数是 Brier 分数，即估计概率与实际失败标记之间的平均平方误差，越低越好。同种子在两套题上都优于换轮。在 P17 上，按乘数位数相同的其他题估计又比同种子更准。</p>
 <p class="note">P23 中，三道参考题都错时，目标页也错了 92/94 次。题目和种子被反复使用，且 P17 覆盖 11 个模型，P23 只覆盖其中 5 个。这项回顾用于判断错误是否集中，评测仍保留全部预定种子。</p></section>
+<section id="code-transfer"><small>历史 H3 · 跨模型复核 · 沿用相同生成页</small>
+<h2>换成其他模型，种子还能提示错误吗？</h2>
+<p>这次排除目标模型的所有输出，也排除其他模型对目标题的回答。用其他模型答另外三道题的失败比例估计风险。下表列出 Brier 分数，越低越好。合并四轮先把四次采样合在一起估计概率，换轮则分别计分后求平均。</p>
+<div class="scroll"><table><thead><tr><th>套件</th><th>模型数</th><th>页数</th><th>同种子</th><th>换轮</th><th>合并四轮</th><th>其他题总体</th></tr></thead><tbody><tr><td>P17 全部</td><td>11</td><td>528</td><td>0.2626</td><td>0.2874</td><td>0.2669</td><td>0.2748</td></tr><tr><td>P17 共有</td><td>5</td><td>240</td><td>0.2379</td><td>0.2428</td><td>0.2318</td><td>0.2225</td></tr><tr><td>P23 共有</td><td>5</td><td>480</td><td>0.2179</td><td>0.2196</td><td>0.2076</td><td>0.2112</td></tr></tbody></table></div>
+<p>只比较两套题共有的五个模型时，同种子都略优于换轮，但都不及合并四轮。每次删去一个模型重新计算，删去 P20d 或 P22e 都会使同种子与换轮的排名颠倒。</p>
+<p class="note">在共有的五个模型中，每次只用一个其他模型作参考。每套题的 20 个有方向的组合中，都只有 P20d 与 P22e 互相参考的两个方向能从同种子中获益。保留预定的评测种子，不能据此判定某个种子对所有模型都难。</p></section>
 <section id="copy-columns"><small>历史 H3 · 复制题 · 训练曝光与生成结果</small>
 <h2>训练时没在这一列见过的字符，还能抄对吗？</h2>
 <p>五个模型都见过开发题所用的全部字符。按每个模型实际读过的复制训练题区分列位置，14 个字符逐列比较，缺字算错。每个模型回答相同的 12 道题，各采样两次或四次。整页通过还要求正文完整、没有多余字符且带 STOP。</p>
