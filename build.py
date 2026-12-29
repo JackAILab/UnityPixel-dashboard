@@ -271,6 +271,8 @@ same_table=table(["计划题数","计划步数","出现过的答案","三个答�
                   for n,steps,seen,left in m['cycle']['same_sum']])
 cp_q,cp_n,cp_g,cp_a,cp_at,cp_b,cp_bt,cp_c,cp_ct,cp_d,cp_dt=m['cycle']['copy_shift']
 cc_n,cc_same,cc_hit,cc_syntax,cc_pass,cc_control=m['cycle']['code_cell']
+p24_reader_table=table(["题型","页数","原通过","复读通过","转对","转错"],
+                       [[name,*line] for name,line in zip(["原题","等价改写","变更运算","答案重建"],m['cycle']['p24_reader'],strict=True)])
 code_reader_table=table(["套件","页数","原通过","复读通过","转对","转错"],
                         [[name,*line] for name,line in zip(["P17 全部","P17 首轮","P23 其余","P23 其余首轮"],m['cycle']['code_reader'],strict=True)])
 code_overlap_table=table(["套件","两页都出现的情况","同种子","换轮","涉及种子"],
@@ -814,6 +816,12 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 {code_reader_table}
 <p>四轮合计，8 张由错转对，2 张由对转错。10 张都只改读了第二行的一个字格，失败的一侧均未通过语法检查。两次转错都出现在 P17 的 P22e 首轮。</p>
 <p class="note">两套题合计，首轮仍是 147/225。P17 全部轮次多通过 4 页，但去掉一个影响最大的种子后反而少通过 1 页。保留原始评分，另列读法变化带来的差异。</p></section>
+<section id="p24-reader"><small>历史 H3 · P24 运算题 · 整页复读</small>
+<h2>换了运算，原题和新题能同时答对吗？</h2>
+<p>对 1,152 张历史生成图统一换用上一节的读法。配对时固定模型、题组和采样种子。另列 96 张由标准答案重建的图，只用来检查识别方法。</p>
+{p24_reader_table}
+<p>换运算的 576 页中，多读对了 1 页减法，出现在首轮。与它配对的原题在两种读法下都答错。原题与新题同时通过的仍只有 1 对，首轮仍为 0/144 对。</p>
+<p class="note">换运算后仍写原函数的页数从 236 增至 245。首轮单看新题从 0 页增至 1 页，计入全部轮次。沿用原评分，这次复读没有新增模型输出。</p></section>
 <section id="copy-columns"><small>历史 H3 · 复制题 · 训练曝光与生成结果</small>
 <h2>训练时没在这一列见过的字符，还能抄对吗？</h2>
 <p>五个模型都见过开发题所用的全部字符。按每个模型实际读过的复制训练题区分列位置，14 个字符逐列比较，缺字算错。每个模型回答相同的 12 道题，各采样两次或四次。整页通过还要求正文完整、没有多余字符且带 STOP。</p>
