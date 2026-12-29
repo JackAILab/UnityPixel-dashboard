@@ -677,10 +677,10 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p>两组各 192 题，独立初始化，使用相同的初始参数。离线回放确认每题 5 次，逐步目标页一致。开发集共 128 题、64 对，主指标按 6 个数字块等权统计整组正确率。</p>
 <p>在 P24 主集加减指令对中，共用噪声时有 {reuse_same} 对合法候选复用同一表达式。交叉换种子后仍有 {reuse_cross} 对复用。分母只含双页合法的候选对，分别来自 144 和 432 次配对。</p>
 <p id="p25-source">P25 启动前核对了 {m['source_counts'][0]} 份源码，其中 {m['source_counts'][1]} 份与冻结版本一致。在本机模拟三个候选包的文件替换后，每个包有 {m['source_counts'][2]} 份一致。再还原调用文件和启动器，仍有 {m['source_counts'][3]} 处差异，涉及数据读取和训练配置检查。尚未开始两臂训练。</p>
-<p id="continuation">{when} 核对。{binding_detail}本次只补评缺页，不更新模型。元数据数量不代表通过数。</p>
+<p id="continuation">{when} 核对。{binding_detail}首种子的 576 份记录已齐，另有 2 份后续采样记录。尚无完整归档或评分。此次推理未更新模型。</p>
 <p class="note" id="interruption">原作业被抢占时，缓存清单中有 {m['binding_counts'][0]} 张输入和 {m['binding_counts'][1]} / {m['binding_counts'][2]:,} 张生成页。已按生成次序保存 {m['binding_counts'][3]} 组，还缺 {m['binding_counts'][4]} 组，其中首种子缺 {m['binding_counts'][5]} 组。未发布完整归档，暂无绑定分数。</p>
 <p class="note" id="adapter-check">{m['verified_adapters'][0]} 份推理权重均与主集一致。逐份核对完整摘要和评估器抽查的共 {m['verified_adapters'][1]} 个位置。归档缺少优化器和 EMA，无法从中恢复训练。</p>
-<details class="context" id="binding-budget"><summary>补齐剩余 {m['binding_counts'][4]} 组预计要多久？</summary>
+<details class="context" id="binding-budget"><summary>第一次续评前，如何估算 {m['binding_counts'][4]} 组的耗时？</summary>
 <p>历史观测中，{m['binding_budget'][0]:,} 秒新增 {m['binding_budget'][1]} 页，平均每两页 {m['binding_budget'][2]:.2f} 秒。用主集三次续评轮流留出一次检验，按这段速度估时的平均绝对误差为 {m['binding_budget'][4]} 秒，按纯生成耗时估算为 {m['binding_budget'][3]} 秒。两种估算都用另外两次校准固定开销。</p>
 <p>预算约 {m['binding_budget'][5]} 分钟。若吞吐降低 25%，另计 20 分钟开销，首种子预计约 {m['binding_budget'][6]} 分钟补齐，全部约 {m['binding_budget'][7]} 分钟。只有三次历史对照，未计排队和再次抢占。续评时限为 235 分钟，预算未计入实耗。</p></details>
 <details class="context" id="selection"><summary>为什么绑定扩展要保留全部题对？</summary>
@@ -868,6 +868,9 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 {p24_reader_table}
 <p>换运算的 576 页中，多读对了 1 页减法，出现在首轮。与它配对的原题在两种读法下都答错。原题与新题同时通过的仍只有 1 对，首轮仍为 0/144 对。</p>
 <p class="note">换运算后仍写原函数的页数从 236 增至 245。首轮单看新题从 0 页增至 1 页，计入全部轮次。沿用原评分，这次复读没有新增模型输出。</p>
+<details class="context" id="paired-ocr"><summary>整页复读多认出的加减题，答对了吗？</summary>
+<p>把同一模型、数字和种子的加减题组成 {m['paired_ocr'][0]} 对。两页都能识别出候选函数的从 {m['paired_ocr'][1]} 对增至 {m['paired_ocr'][2]} 对。新增的 {m['paired_ocr'][3]} 对都来自 P22e，每对的两页都给出了同一个函数。</p>
+<p>其中 {m['paired_ocr'][4]} 对在 11 种只重读第二行的方案下都没有改变类别。整页复读后，两页都正确的仍为 {m['paired_ocr'][5]} 对，两页都把符号写反的仍为 {m['paired_ocr'][6]} 对。</p></details>
 <details class="context" id="p24-symbol"><summary>改一个字符能得到正确函数吗？</summary>
 <p>按原读法，换运算后答错的 {m['symbol_coverage'][0]} 页中，{m['symbol_coverage'][1]} 页能通过增删或替换一个字符得到目标函数。在限定的字符表和解析规则下，这些页也都能改出其他合法函数，答案唯一的有 {m['symbol_coverage'][2]} 页。</p>
 <p>减法答错的 {m['symbol_coverage'][3]} 页中有 {m['symbol_coverage'][4]} 页能改对，其中 {m['symbol_coverage'][5]} 页只要把原函数的加号换成减号。另三类运算共 {m['symbol_coverage'][6]} 页，只有 {m['symbol_coverage'][7]} 页能改对。检查时已知答案，不能据此判定是识别错误，原评分不变。</p></details></section>
@@ -956,6 +959,6 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <details class="context"><summary>如何估算新增评估的时间？</summary>
 <p>历史 H3 每批并行生成两页。只取较慢一路的生成调用，平均每批 {stat(f'{call:.2f}')} 秒。对比同一作业和模型连续 {stat(intervals)} 个批次间隔，实际落盘间隔平均 {stat(f'{wall:.2f}')} 秒。另用 P24 的进度计数核对，合计相当于 {stat(counts)} 个批次，平均 {stat(f'{observed:.2f}')} 秒。</p>
 <p>新预算按落盘间隔估算新增批次，不重复计算原来的 96 页。计时排除了恢复时复制的旧页。无法单独拆分解码、同步和写盘时间。</p></details></section>
-<section><h2>实验时间线</h2><p>12 月 23 日　P23 同模板留出评估完成。<br>12 月 26 日　P24 主集完成，绑定扩展尚在评测。<br>12 月 27 日　复算原图，核对历史步序，验证 P25 打包及读取器恢复，核对三档答案覆盖与编码分配。<br>12 月 27 日　重新解码多任务开发原图，比较换题与换噪声的影响，复核断点重跑差异。<br>12 月 27 日　复核 P22 两组模型、等噪声迷宫对照和首档 256 题的逐任务曝光。<br>12 月 27 日　拆解 P24 换号表现、P25 反转题构成与历史同题读取耗时。<br>12 月 27 日　核对代码题中的整数曝光，复算分批编码、评估预算与断点容量。<br>12 月 28 日　核对 P24 数字角色、P20 局部损失和训练路线组合覆盖。<br>12 月 28 日　核对连续训练预算、跨档复用和 P25 训练窗口的题面构成。<br>12 月 28 日　按题号和读取位置复算三份历史训练日志的逐题损失。<br>12 月 29 日　确认绑定扩展被抢占，核对缓存清单并更新历史用量。<br>12 月 30 日　提交缺页续评，核对 P25 数据读取与训练入口。</p></section>
+<section><h2>实验时间线</h2><p>12 月 23 日　P23 同模板留出评估完成。<br>12 月 26 日　P24 主集完成，绑定扩展尚在评测。<br>12 月 27 日　复算原图，核对历史步序，验证 P25 打包及读取器恢复，核对三档答案覆盖与编码分配。<br>12 月 27 日　重新解码多任务开发原图，比较换题与换噪声的影响，复核断点重跑差异。<br>12 月 27 日　复核 P22 两组模型、等噪声迷宫对照和首档 256 题的逐任务曝光。<br>12 月 27 日　拆解 P24 换号表现、P25 反转题构成与历史同题读取耗时。<br>12 月 27 日　核对代码题中的整数曝光，复算分批编码、评估预算与断点容量。<br>12 月 28 日　核对 P24 数字角色、P20 局部损失和训练路线组合覆盖。<br>12 月 28 日　核对连续训练预算、跨档复用和 P25 训练窗口的题面构成。<br>12 月 28 日　按题号和读取位置复算三份历史训练日志的逐题损失。<br>12 月 29 日　确认绑定扩展被抢占，核对缓存清单并更新历史用量。<br>12 月 30 日　缺页续评被抢占，核对加减题整页复读结果。</p></section>
 <footer><a href="./#start">复核与接手</a><a href="metrics.json">查看汇总数据</a><a href="./#team">团队分工</a></footer></main></body></html>"""
 (root/'research.html').write_bytes(page.encode())
