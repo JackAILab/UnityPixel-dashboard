@@ -42,6 +42,7 @@ budget=table(['题数','更新步数','估算 GPU 小时'],[[f'{n:,}',f'{s:,}',f
 p17=table(['训练题','更新步数','P17 首采'],[[n,s,ratio([a,b])] for n,s,a,b in m['p17_scale']])
 multi=table(['代码','复制','加法','迷宫','场景'],[list(map(ratio,m['p20d_primary']))])
 status={'PLANNED':'待训练','SUBMITTED':'已提交','PENDING':'排队中','RUNNING':'训练中','FAILED':'失败','PREEMPTED':'已被抢占','COMPLETED':'待复核','UNKNOWN':'待核实','VERIFIED':'已复核','TIMEOUT':'超时'}
+simple_pairs,digit_pairs,minus_pages,sign_views=m['sign_check']
 first_table=table(['模型','单页正确','可解析','单页候选','双页正确','双页写反','复用同式','候选不全'],[
     [name,f'{correct}/192',f'{parsed}/192',f'{valid}/192',both,rev,same,bad]
     for name,(correct,parsed,valid,both,rev,same,bad) in zip(('P19d2','P19e','P22e'),m['first_seed'],strict=True)])
@@ -680,6 +681,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <h2>反转指令后，288 对里有多少对能比较符号？</h2>
 <p>没有一对。576 张末页都能读到结束标记，但只有 20 张能解析成规定的表达式，其中 8 张写出了候选函数。8 张分散在不同题对，无法根据这批结果判断模型能否跟随反转指令。</p>
 {first_table}
+<p id="binding-sign">探索性检查只看第二行第 12 列起的表达式。{simple_pairs} 对的两页都符合简单乘加减形式，其中 {digit_pairs} 对还把乘数与常数绝对值写在正确位置。这 {digit_pairs} 对两边全是加号，{sign_views} 种读图方式的计数一致。放宽到全部 576 页，有 {minus_pages} 页的同一区域出现过减号。截取结果不计入程序得分。</p>
 <p class="note">每个模型用相同的 96 对题。每对只反转指令，数字和噪声固定。候选要求乘数和常数绝对值正确。末四列互斥，每行共 96 对。复用同式只统计两页都写出候选却给出同一函数的情况。读取中断缓存时保留全部失败页，完整归档尚待复核。</p></section>
 <section id="p25"><div class="row"><h2>P25 · 指令反转配对</h2><small>绑定续评 · {live_status}</small></div>{armtable}
 <p>两组各 192 题，独立初始化，使用相同的初始参数。离线回放确认每题 5 次，逐步目标页一致。开发集共 128 题、64 对，主指标按 6 个数字块等权统计整组正确率。</p>
