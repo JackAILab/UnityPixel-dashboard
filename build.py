@@ -713,6 +713,8 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p id="p25-clusters">模拟对照，未运行 P25。假设同一数字块内的题目一起答对或一起写反符号。穷举两臂 {cases:,} 种组合，保持六块等权，比较双题都答对的比例差。按块重采样时有 {by_block:,} 种组合的 95% 区间不含零。若误把题对或页面当作独立样本，分别增至 {by_pair:,} 和 {by_page:,} 种。</p>
 <p class="note" id="p25-omission">其中 {one_block} 种组合仅有一个块表现不同。删掉这一块，两臂差异全部消失。组合数不代表实际发生概率。</p>
 <p id="p25-source">P25 启动前核对了 {m['source_counts'][0]} 份源码，其中 {m['source_counts'][1]} 份与冻结版本一致。在本机模拟三个候选包的文件替换后，每个包有 {m['source_counts'][2]} 份一致。再还原调用文件和启动器，仍有 {m['source_counts'][3]} 处差异，涉及数据读取和训练配置检查。尚未开始两臂训练。</p>
+<p id="p25-environment">现场只读核查。三份候选源码共引用 12 个第三方顶层模块。训练虚拟环境中可见 6 个入口，镜像中可见 5 个，去重后共 10 个。镜像内的解释器链接指向可执行文件。</p>
+<p id="p25-decoder">三份预编码配置都指定 PyAV。所查目录未见 av 或 decord 的入口，仍需在容器内实测 PyAV、文件锁和 FFmpeg。以上只核对文件与配置，尚未启动训练。</p>
 <p id="p25-import">在 Windows 本机单独验证了 {m['source_counts'][4]} 份配置，其中三份预编码配置内容相同。每份都在 {m['source_counts'][5]} 次独立检查中通过解析和模型配置校验。因本机缺少文件锁模块 fcntl，成功导入公共入口的配置有 {m['source_counts'][6]} 份。集群环境仍待核验。</p>
 <p id="continuation">{when} 核对。{binding_detail}最后一次续评补齐 316 页，全部 1,632 张输入及生成图均已核验。含历史作业累计至少 {(406636+4*elapsed)/3600:.3f} GPU 小时。本次只做推理，未更新权重。候选覆盖率过低，暂不扩训。</p>
 <p class="note" id="interruption">原作业被抢占时，缓存清单中有 {m['binding_counts'][0]} 张输入和 {m['binding_counts'][1]} / {m['binding_counts'][2]:,} 张生成页。已按生成次序保存 {m['binding_counts'][3]} 组，还缺 {m['binding_counts'][4]} 组，其中首种子缺 {m['binding_counts'][5]} 组。当时未发布完整归档。</p>
