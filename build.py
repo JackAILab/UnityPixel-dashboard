@@ -687,6 +687,10 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <header><span class="tag">研究进度　/　{stamp} 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 {sum(totals)} 对题中，只有 {right} 对两题都正确。{valid} 对题的两页都能读出合法候选程序，其中 {repeated} 对仍在计算同一个函数。</p>
 <div class="jump"><a href="#pass-trends">逐题损失 ↓</a><a href="#input-windows">训练窗口 ↓</a><a href="#memory">训练显存 ↓</a><a href="#movements">损失升降 ↓</a><a href="#file-cost">开档实测 ↓</a><a href="#seed-bounds">代码题分差 ↓</a><a href="#step-coverage">拆分步数 ↓</a><a href="#weighted-inputs">指令线索 ↓</a><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
+<section id="hour-84"><small>第 84 小时 · 12 月 30 日 17:50 至 23:50 北京时间</small><h2>修正返回语句的前缀能让正反题同时答对吗？</h2>
+<p id="h84-actual">历史模型输出中，1,440 页有 29 个合法候选，全部写了加号。首轮 288 对正反题中，没有一对的两页都是合法候选。</p>
+<p id="h84-offline">离线文本对照。改写符合条件的 942 页后，多出 96 个候选。首轮有 6 对两页都成为候选，仍没有一对两页均答对。</p>
+<p id="h84-status" class="note">本段新增 12 项核查，巡检 16 次，13 次连通，12 个半小时窗口均有记录。未新增训练或推理，暂缓扩量。</p></section>
 <section id="hour-78"><small>第 78 小时 · 12 月 30 日 11:50 至 17:50 北京时间</small><h2>模型写错数字时，更常见的是重复还是互换？</h2>
 <p id="window-results">历史生成页中可拆解出 316 个简单表达式。75 个把目标中的一个数写了两遍，4 个调换了两个数的位置。重复集中在 11 组题中，不能按 75 个独立样本推断原因。</p>
 <p id="window-synthetic">合成评分对照。两份答卷各对 96/128 页，把数字和动词顺序都换过再看，四题全对的组数分别是 4/16 和 0/16。该对照只检验评分方法。</p>
@@ -767,6 +771,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p id="history-locate">历史 H3 日志。隐去步号，只在各自的训练计划里按两路题号查找。11 份日志中，单步能唯一定位 5,933/7,320 个位置，连续两步能定位 7,295/7,309 个起点，三步能定位全部 7,298 个起点。同一步重跑仍无法凭题号区分。</p>
 <p id="p25-locate">模拟一路提前或落后一步。29,060 个历史片段对照中有 18 个到第二步才看出错位。另在 P25 离线计划中，每臂单步可定位 460/480 个位置，两步可定位全部 479 个起点。尚无 P25 训练日志。</p>
 <p id="p25-restart">P25 本机 CPU 读取器复核，使用模拟索引，未恢复模型。两臂从第 240 步重新读取后，余下 240 步的样本顺序均与连续读取一致。独立核对拦下 48 个故意错位的组合。其中 Mixed 有一例仍读齐全部 16 组四题，但 13 个跨保存点的组中有 7 组的读取位置发生变化。</p>
+<p id="p25-prefix-stress">第 84 小时后，P25 本地合成测试。分别用 51 种错误前缀替换 8 页参考答案，均答对 120/128 页。8 组各错一页时主分为 0，8 页集中在同一组时为 5/6 或 11/12。差异来自六个数字块的等权计分。未使用新模型预测。</p>
 <p id="p25-timing">第 78 小时后复算的离线读取计划。两臂 960 个位置的目标相同。第 240 步保存时，第三轮中 Aligned 有 38/48 组、Mixed 有 13/16 组只读过一至三题。恢复后需逐题核对后半程的读取顺序。尚未训练。</p>
 <p id="p25-order">P25 本机候选。把乘数与常数互换，再反转动词顺序，可组成四道题。两份训练候选各有 192 页，Aligned 有 48 组完整四题，Mixed 有 16 组。开发集有 16 组，集中在两个数字块。</p>
 <p id="p25-quartets">合成对照，未训练模型。576 种比较中，192 种的单臂评分汇总、四种条件反转和数字交换配对统计相同，四题全对数却不同。把其中一例渲染成 256 页再识别，两路都答对 96/128 页，主分均为 2/3，四题全对分别为 4/16 组和 0/16 组。</p>
