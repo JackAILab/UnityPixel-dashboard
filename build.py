@@ -49,6 +49,7 @@ first_table=table(['模型','单页正确','可解析','单页候选','双页正
 column_table=table(['模型', '简单形式', '数字位置正确', '可解析', '候选', '正确'],[
     [name,*[f'{v}/128' for v in row]]
     for name,row in zip(('P19d2','P19e','P22e'),m['binding_full'][5:8],strict=True)])
+cases,by_block,by_pair,by_page,one_block=m['cluster_check']
 full_rows=m['binding_full'][:3]
 full_table=table(['模型', '可解析', '候选', '正确', '至少一次候选', '至少一次正确', '候选数区间'],[
     [name,*[f'{x}/384' for x in row[:3]],*[f'{x}/96' for x in row[3:5]],f'{row[5]} 至 {row[6]}']
@@ -709,6 +710,8 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <section id="p25"><div class="row"><h2>P25 · 指令反转配对</h2><small>绑定续评 · {live_status}</small></div>{armtable}
 <p>两组各 192 题，独立初始化，使用相同的初始参数。离线回放确认每题 5 次，逐步目标页一致。开发集共 128 题、64 对，主指标按 6 个数字块等权统计整组正确率。</p>
 <p>在 P24 主集加减指令对中，共用噪声时有 {reuse_same} 对合法候选复用同一表达式。交叉换种子后仍有 {reuse_cross} 对复用。分母只含双页合法的候选对，分别来自 144 和 432 次配对。</p>
+<p id="p25-clusters">模拟对照，未运行 P25。假设同一数字块内的题目一起答对或一起写反符号。穷举两臂 {cases:,} 种组合，保持六块等权，比较双题都答对的比例差。按块重采样时有 {by_block:,} 种组合的 95% 区间不含零。若误把题对或页面当作独立样本，分别增至 {by_pair:,} 和 {by_page:,} 种。</p>
+<p class="note" id="p25-omission">其中 {one_block} 种组合仅有一个块表现不同。删掉这一块，两臂差异全部消失。组合数不代表实际发生概率。</p>
 <p id="p25-source">P25 启动前核对了 {m['source_counts'][0]} 份源码，其中 {m['source_counts'][1]} 份与冻结版本一致。在本机模拟三个候选包的文件替换后，每个包有 {m['source_counts'][2]} 份一致。再还原调用文件和启动器，仍有 {m['source_counts'][3]} 处差异，涉及数据读取和训练配置检查。尚未开始两臂训练。</p>
 <p id="p25-import">在 Windows 本机单独验证了 {m['source_counts'][4]} 份配置，其中三份预编码配置内容相同。每份都在 {m['source_counts'][5]} 次独立检查中通过解析和模型配置校验。因本机缺少文件锁模块 fcntl，成功导入公共入口的配置有 {m['source_counts'][6]} 份。集群环境仍待核验。</p>
 <p id="continuation">{when} 核对。{binding_detail}最后一次续评补齐 316 页，全部 1,632 张输入及生成图均已核验。含历史作业累计至少 {(406636+4*elapsed)/3600:.3f} GPU 小时。本次只做推理，未更新权重。候选覆盖率过低，暂不扩训。</p>
