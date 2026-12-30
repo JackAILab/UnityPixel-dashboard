@@ -1002,6 +1002,9 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <details class="context" id="p24-symbol"><summary>改一个字符能得到正确函数吗？</summary>
 <p>按原读法，换运算后答错的 {m['symbol_coverage'][0]} 页中，{m['symbol_coverage'][1]} 页能通过增删或替换一个字符得到目标函数。在限定的字符表和解析规则下，这些页也都能改出其他合法函数，答案唯一的有 {m['symbol_coverage'][2]} 页。</p>
 <p>减法答错的 {m['symbol_coverage'][3]} 页中有 {m['symbol_coverage'][4]} 页能改对，其中 {m['symbol_coverage'][5]} 页只要把原函数的加号换成减号。另三类运算共 {m['symbol_coverage'][6]} 页，只有 {m['symbol_coverage'][7]} 页能改对。检查时已知答案，不能据此判定是识别错误，原评分不变。</p></details></section>
+<section id="p25-neighbors"><small>P25 · 本机候选训练顺序</small><h2>目标符号相同，两臂遇到的指令变化也相同吗？</h2>
+<p>相邻更新共有 1,916 对样本位置。其中 80 对的有序数字和变量名都相同，全在同一读取路。两臂都在其中 46 对切换目标常数的正负号。</p>
+<p class="note">在这 80 对里，Aligned 和 Mixed 分别有 72 和 59 对指令行不同，51 和 20 对选中的变量不同。只有动词互换、其余题面不变的分别为 12 和 4 对。这是训练计划复算，尚无两臂训练结果。</p></section>
 <section id="p25-reader"><small>P25 · 合成图片对照 · 无模型预测</small>
 <h2>两边各错四页，为什么整组得分不同？</h2>
 <p>从标准答案图出发，每边改动 4 页，每页只把一个字符向右、向下各移两像素，墨色减半。首行、第二行、结束标记分别试一次，三次得到相同的计数。表中列出每次的结果。</p>
