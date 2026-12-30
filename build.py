@@ -687,6 +687,10 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <header><span class="tag">研究进度　/　{stamp} 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 {sum(totals)} 对题中，只有 {right} 对两题都正确。{valid} 对题的两页都能读出合法候选程序，其中 {repeated} 对仍在计算同一个函数。</p>
 <div class="jump"><a href="#pass-trends">逐题损失 ↓</a><a href="#input-windows">训练窗口 ↓</a><a href="#memory">训练显存 ↓</a><a href="#movements">损失升降 ↓</a><a href="#file-cost">开档实测 ↓</a><a href="#seed-bounds">代码题分差 ↓</a><a href="#step-coverage">拆分步数 ↓</a><a href="#weighted-inputs">指令线索 ↓</a><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
+<section id="hour-78"><small>第 78 小时 · 12 月 30 日 11:50 至 17:50 北京时间</small><h2>模型写错数字时，更常见的是重复还是互换？</h2>
+<p id="window-results">历史生成页中可拆解出 316 个简单表达式。75 个把目标中的一个数写了两遍，4 个调换了两个数的位置。重复集中在 11 组题中，不能按 75 个独立样本推断原因。</p>
+<p id="window-synthetic">合成评分对照。两份答卷各对 96/128 页，把数字和动词顺序都换过再看，四题全对的组数分别是 4/16 和 0/16。该对照只检验评分方法。</p>
+<p id="window-status" class="note">本段新增 19 项核查，巡检 22 次，13 次连通，12 个半小时窗口均有记录。无新增训练或推理，暂缓扩量。</p></section>
 <section id="day-three"><small>第三份日报 · 截至 12 月 30 日 11:50 北京时间</small><h2>绑定扩展完成，暂缓扩大训练规模</h2>
 <p>四次续评中有三次被抢占。复用已有结果后，补齐 1,148 张生成页，合计消耗 11.066 GPU 小时，训练更新为 0 步。</p>
 <p>1,440 张生成页中，29 张形成候选函数，12 张正确。首轮 288 对反转题中没有一对两页都形成候选。下一步先核实 P25 数据版本、容器解码路径和断点恢复。</p>
@@ -742,6 +746,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <section id="p25"><div class="row"><h2>P25 · 指令反转配对</h2><small>绑定续评 · {live_status}</small></div>{armtable}
 <p>两组各 192 题，独立初始化，使用相同的初始参数。离线回放确认每题 5 次，逐步目标页一致。开发集共 128 题、64 对，主指标按 6 个数字块等权统计整组正确率。</p>
 <p>在 P24 主集加减指令对中，共用噪声时有 {reuse_same} 对合法候选复用同一表达式。交叉换种子后仍有 {reuse_cross} 对复用。分母只含双页合法的候选对，分别来自 144 和 432 次配对。</p>
+<p id="p25-timing">第 78 小时后复算的离线读取计划。两臂 960 个位置的目标相同。第 240 步保存时，第三轮中 Aligned 有 38/48 组、Mixed 有 13/16 组只读过一至三题。恢复后需逐题核对后半程的读取顺序。尚未训练。</p>
 <p id="p25-order">P25 本机候选。把乘数与常数互换，再反转动词顺序，可组成四道题。两份训练候选各有 192 页，Aligned 有 48 组完整四题，Mixed 有 16 组。开发集有 16 组，集中在两个数字块。</p>
 <p id="p25-quartets">合成对照，未训练模型。576 种比较中，192 种的单臂评分汇总、四种条件反转和数字交换配对统计相同，四题全对数却不同。把其中一例渲染成 256 页再识别，两路都答对 96/128 页，主分均为 2/3，四题全对分别为 4/16 组和 0/16 组。</p>
 <p id="p25-clusters">模拟对照，未运行 P25。假设同一数字块内的题目一起答对或一起写反符号。穷举两臂 {cases:,} 种组合，保持六块等权，比较双题都答对的比例差。按块重采样时有 {by_block:,} 种组合的 95% 区间不含零。若误把题对或页面当作独立样本，分别增至 {by_pair:,} 和 {by_page:,} 种。</p>
