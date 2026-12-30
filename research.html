@@ -48,7 +48,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 .winbar span{margin-bottom:10px}.winbar i{width:72%;background:#6e92ec;border-radius:3px 3px 0 0}.winbar:hover i{background:#3157bb}
 .passrow{display:flex;gap:6px;flex-wrap:wrap}.passcount{color:#066755;padding:5px 8px;border-radius:6px;background:#e5f5ef;font-size:14px;font-variant-numeric:tabular-nums}
 </style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#sign">换号结果</a><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#latency">读取耗时</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
-<header><span class="tag">研究进度　/　2026-12-30 19:29 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
+<header><span class="tag">研究进度　/　2026-12-30 20:00 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 144 对题中，只有 1 对两题都正确。125 对题的两页都能读出合法候选程序，其中 123 对仍在计算同一个函数。</p>
 <div class="jump"><a href="#pass-trends">逐题损失 ↓</a><a href="#input-windows">训练窗口 ↓</a><a href="#memory">训练显存 ↓</a><a href="#movements">损失升降 ↓</a><a href="#file-cost">开档实测 ↓</a><a href="#seed-bounds">代码题分差 ↓</a><a href="#step-coverage">拆分步数 ↓</a><a href="#weighted-inputs">指令线索 ↓</a><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
 <section id="hour-78"><small>第 78 小时 · 12 月 30 日 11:50 至 17:50 北京时间</small><h2>模型写错数字时，更常见的是重复还是互换？</h2>
@@ -106,6 +106,8 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 <p>截取第二行表达式后，有 177 页形式简单且数字位置正确。其中 148 页未形成完整候选，24 页先在函数声明处出现偏差，124 页先在返回语句前缀处出现偏差。截取结果不计分。</p>
 <p id="digit-roles">316 页有简单表达式，其中 139 页至少一个数字位置不符。75 页把同一个数写了两次，44 页重复乘数，31 页重复常数。只有 4 页把两数互换。</p>
 <p class="note" id="digit-views">按模型、数字组和轮次分组，75 张重复页只分布在 11 组。用 11 种读法复核原图，71 页每次都读到相同的两个数。另 4 页有时读不出简单表达式。多种读法仍可能共同误读。</p>
+<p id="digit-pairs">逐个模型对照已核验的代码微调目标。139 张数字位置不符的页面中，没有一对数曾在对应模型的训练答案中一起出现，交换顺序也没有匹配。125 页的两个数在这些答案中都未出现。</p>
+<p class="note" id="digit-new">139 页中有 60 页写出了两个目标数以外的数，共 71 处。4 处曾在同一位置出现，3 处只在另一位置出现，64 处未出现。这些统计只覆盖本次核对的代码微调，无法推断底模预训练内容。</p>
 <p id="digit-within">离线重配只改变第二处数字的归属。按模型、数字组和轮次固定两处数字各自的出现次数，原题 55 次重复中有 54 次来自重复总数不会改变的组。反转题的 20 次全部如此。</p>
 <p id="digit-across">另在同一道原题的不同轮次间重配。P19d2 实际有 48 页重复目标数，114 页两处位置都正确。同组题共享重排顺序时，同时得到这两个计数的重配占 3/32。只有 12 个数字组中的 2 组能改变计数，无法凭这些页面判断模型为何重复数字。</p>
 <p>离线文本对照，不计入模型成绩。只替换 942 页的返回语句前缀，保留原表达式。全量可解析页从 57 增至 278，候选从 29 增至 125。62 个加法候选全部正确，63 个减法题上的候选仍全部写加号。</p>
@@ -158,7 +160,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 <p id="p25-gate">P25 静态复核。3 份冻结包均未接入独立解码器预检。本机模拟在预编码前、训练前和恢复前分别拦下 11、16、9 个异常。另用原读取器检查 320 份合成分片，翻转一个比特后，恢复前复核拒绝通过。未训练模型或加载真实断点。</p>
 <p id="p25-handoff">本机跨进程模拟。48 个子进程中，21 次检查按预期拒绝，另有 3 次人为中断，均未放行后续步骤。另用 6 个进程和原读取器复核合成分片。只给原始索引增加一个空格并同步更新检查记录，单次复核仍能通过。与训练前留存的摘要比较后，模拟恢复被拦下。</p>
 <p id="p25-import">在 Windows 本机单独验证了 7 份配置，其中三份预编码配置内容相同。每份都在 2 次独立检查中通过解析和模型配置校验。因本机缺少文件锁模块 fcntl，成功导入公共入口的配置有 0 份。集群环境仍待核验。</p>
-<p id="continuation">12 月 30 日 19:27 核对。本次记录到 1,440 / 1,440 份生成元数据，含复用的 1,124 份。本次已计 3.029 GPU 小时。最后一次续评补齐 316 页，全部 1,632 张输入及生成图均已核验。含历史作业累计至少 115.983 GPU 小时。本次只做推理，未更新权重。候选覆盖率过低，暂不扩训。</p>
+<p id="continuation">12 月 30 日 19:56 核对。本次记录到 1,440 / 1,440 份生成元数据，含复用的 1,124 份。本次已计 3.029 GPU 小时。最后一次续评补齐 316 页，全部 1,632 张输入及生成图均已核验。含历史作业累计至少 115.983 GPU 小时。本次只做推理，未更新权重。候选覆盖率过低，暂不扩训。</p>
 <p class="note" id="interruption">原作业被抢占时，缓存清单中有 192 张输入和 292 / 1,440 张生成页。已按生成次序保存 146 组，还缺 574 组，其中首种子缺 142 组。当时未发布完整归档。</p>
 <p class="note" id="adapter-check">3 份推理权重均与主集一致。逐份核对完整摘要和评估器抽查的共 96 个位置。归档缺少优化器和 EMA，无法从中恢复训练。</p>
 <details class="context" id="binding-budget"><summary>第一次续评前，如何估算 574 组的耗时？</summary>
