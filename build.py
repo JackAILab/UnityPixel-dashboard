@@ -46,6 +46,7 @@ simple_pairs,digit_pairs,minus_pages,sign_views,sub_only,add_only,both_minus,no_
 first_table=table(['模型','单页正确','可解析','单页候选','双页正确','双页写反','复用同式','候选不全'],[
     [name,f'{correct}/192',f'{parsed}/192',f'{valid}/192',both,rev,same,bad]
     for name,(correct,parsed,valid,both,rev,same,bad) in zip(('P19d2','P19e','P22e'),m['first_seed'],strict=True)])
+identical,prefix_fail,different,preserved=m['binding_choice']
 corner_table=table(['模型', '题面改动', '同轮相同', '跨轮相同', '两页均为候选', '两页均正确'],[
     [model,axis,f'{same}/192',f'{cross}/576',f'{both}/192',f'{correct}/192']
     for (model,axis),(same,cross,both,correct) in zip(
@@ -713,6 +714,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <h2>换了选用的变量，正文还会一样吗？</h2>
 <p>P19d2 在相同噪声下有 106/192 对正文完全相同。保持同样的题目配对，改用不同轮次的噪声后，只有 15/576 对相同。三个模型在三种改动下都出现了同样的趋势。</p>
 {corner_table}
+<p>只看改选另一变量的同轮题对。三个模型共 {identical} 对正文相同，其中 {prefix_fail} 对最先在返回语句前缀处出错。另有 {different} 对正文不同，其中仅 {preserved} 对在截取的两段表达式中都把两个数字放对位置。这 {preserved} 对的表达式均逐字相同，两边都写了加号。</p>
 <p class="note">每种改动都翻转正确答案的符号。前两列计数比较 OCR 正文，保留所有识别结果。后两列只看同轮配对。题页会重复使用，这些比较不能当作独立试验，也不计入首轮反转题成绩。</p></section>
 <section id="binding-first"><small>P24 绑定扩展 · 首种子完整复核 · 真实推理</small>
 <h2>反转指令后，288 对里有多少对能比较符号？</h2>
