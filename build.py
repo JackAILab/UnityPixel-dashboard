@@ -722,6 +722,7 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p id="p25-history">P24 两套预编码结果的 8 份原始进程回执都记录了 imageio_ffmpeg 和 FFmpeg 7.0.2，尽管配置写的是 pyav。历史读取器有备用解码路径，P25 本地冻结版本没有。历史成功无法证明新环境能加载 PyAV。</p>
 <p id="p25-rgb">本地 CPU 复算了 48 段训练视频和 8 段开发视频。PyAV 16.0.1 共读取 8,848 帧。每段前两帧分别与 FFmpeg 7.1、9.0.2 比较，224 次 RGB 比对均一致。没有测试集群的 7.0.2。</p>
 <p id="p25-simulation">本机模拟中，逐个进程改动解码器回执的 108 组对照、四个进程一起改动的 27 组对照，均通过了原有的文件核验。新增检查要求回执与独立参照一致，拒绝了全部 135 组改动。仍需在实际容器中采集参照。</p>
+<p id="p25-reference">本机 CPU 实测。首次读取后，另 4 个独立进程均复现了相同的读取器、PyAV 16.0.1 和 7 项媒体库版本。历史 Windows 脚本用空操作代替文件锁。独立预检拒绝这一替代，未生成训练环境凭据。</p>
 <p id="p25-import">在 Windows 本机单独验证了 {m['source_counts'][4]} 份配置，其中三份预编码配置内容相同。每份都在 {m['source_counts'][5]} 次独立检查中通过解析和模型配置校验。因本机缺少文件锁模块 fcntl，成功导入公共入口的配置有 {m['source_counts'][6]} 份。集群环境仍待核验。</p>
 <p id="continuation">{when} 核对。{binding_detail}最后一次续评补齐 316 页，全部 1,632 张输入及生成图均已核验。含历史作业累计至少 {(406636+4*elapsed)/3600:.3f} GPU 小时。本次只做推理，未更新权重。候选覆盖率过低，暂不扩训。</p>
 <p class="note" id="interruption">原作业被抢占时，缓存清单中有 {m['binding_counts'][0]} 张输入和 {m['binding_counts'][1]} / {m['binding_counts'][2]:,} 张生成页。已按生成次序保存 {m['binding_counts'][3]} 组，还缺 {m['binding_counts'][4]} 组，其中首种子缺 {m['binding_counts'][5]} 组。当时未发布完整归档。</p>
