@@ -47,6 +47,8 @@ first_table=table(['模型','单页正确','可解析','单页候选','双页正
     [name,f'{correct}/192',f'{parsed}/192',f'{valid}/192',both,rev,same,bad]
     for name,(correct,parsed,valid,both,rev,same,bad) in zip(('P19d2','P19e','P22e'),m['first_seed'],strict=True)])
 identical,prefix_fail,different,preserved=m['binding_choice']
+stroke_counts=m['binding_stroke']
+stroke_note='合成加减号参考图在 {area} 个像素上不同。在真实输出的 {pairs} 对改选题中，按参考位置测量灰度变化，{pos} 对朝减号方向，{neg} 对朝相反方向，{ties} 对在这一方向的净变化为零。实际符号可能错位，这些数字不代表换号答对的次数。'.format(**dict(zip(('area','pairs','pos','neg','ties'),stroke_counts,strict=True)))
 pixel_table=table(['模型', '改选且正文相同', '改选且正文不同', '所有改选对', '同题换噪声'],[
     [name,*[f'{x:.2%}' for x in row]]
     for name,row in zip(('P19d2','P19e','P22e'),m['binding_pixels'],strict=True)])
@@ -724,7 +726,8 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <p>P19d2 改选变量且 OCR 正文相同时，两页前景平均相差 0.66%。正文不同时，平均相差 9.32%。没有一对前景完全重合。</p>
 {pixel_table}
 <p class="note">表中比较正文区域。灰度低于 144 的像素算作前景，差异是只在一页出现的前景像素占两页前景并集的比例，按对取平均。每个模型有 192 对同噪声改选变量的输出和 576 对同题换噪声的输出。</p>
-<p>在三个模型上，改选变量的平均差异都小于同题换噪声。阈值改为 96 或 192，结论不变。像素差异不能判断程序是否正确。</p></section>
+<p>在三个模型上，改选变量的平均差异都小于同题换噪声。阈值改为 96 或 192，结论不变。像素差异不能判断程序是否正确。</p>
+<p>{stroke_note}</p></section>
 <section id="binding-first"><small>P24 绑定扩展 · 首种子完整复核 · 真实推理</small>
 <h2>反转指令后，288 对里有多少对能比较符号？</h2>
 <p>没有一对。576 张末页都能读到结束标记，但只有 20 张能解析成规定的表达式，其中 8 张写出了候选函数。8 张分散在不同题对，无法根据这批结果判断模型能否跟随反转指令。</p>
