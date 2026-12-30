@@ -46,6 +46,11 @@ simple_pairs,digit_pairs,minus_pages,sign_views,sub_only,add_only,both_minus,no_
 first_table=table(['模型','单页正确','可解析','单页候选','双页正确','双页写反','复用同式','候选不全'],[
     [name,f'{correct}/192',f'{parsed}/192',f'{valid}/192',both,rev,same,bad]
     for name,(correct,parsed,valid,both,rev,same,bad) in zip(('P19d2','P19e','P22e'),m['first_seed'],strict=True)])
+corner_table=table(['模型', '题面改动', '同轮相同', '跨轮相同', '两页均为候选', '两页均正确'],[
+    [model,axis,f'{same}/192',f'{cross}/576',f'{both}/192',f'{correct}/192']
+    for (model,axis),(same,cross,both,correct) in zip(
+        [(name,action) for name in ('P19d2','P19e','P22e') for action in ('互换赋值变量名','互换正负号','改选另一变量')],
+        m['binding_corners'],strict=True)])
 column_table=table(['模型', '简单形式', '数字位置正确', '可解析', '候选', '正确'],[
     [name,*[f'{v}/128' for v in row]]
     for name,row in zip(('P19d2','P19e','P22e'),m['binding_full'][5:8],strict=True)])
@@ -704,6 +709,11 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 {column_table}
 <p class="note">表中各项均按页统计。前两项只看表达式片段，后三项按完整程序评分。这里使用 P24 真实输出，P25 尚未训练。</p>
 <p>再看全部 96 道原题。每组每轮有 4 道加法和 4 道减法，可组成 16 个跨方向组合。P19d2 的 768 个组合中，有 35 个两页都形成候选。在组内重排减法侧的轮次后，平均为 9.5 个，中央 95% 范围为 0 至 33 个。组合共用页面，不能当作独立题目，也不能据此判断指令反转是否成功。</p></section>
+<section id="binding-corners"><small>P24 原题四轮 · 真实输出的探索性复核</small>
+<h2>换了选用的变量，正文还会一样吗？</h2>
+<p>P19d2 在相同噪声下有 106/192 对正文完全相同。保持同样的题目配对，改用不同轮次的噪声后，只有 15/576 对相同。三个模型在三种改动下都出现了同样的趋势。</p>
+{corner_table}
+<p class="note">每种改动都翻转正确答案的符号。前两列计数比较 OCR 正文，保留所有识别结果。后两列只看同轮配对。题页会重复使用，这些比较不能当作独立试验，也不计入首轮反转题成绩。</p></section>
 <section id="binding-first"><small>P24 绑定扩展 · 首种子完整复核 · 真实推理</small>
 <h2>反转指令后，288 对里有多少对能比较符号？</h2>
 <p>没有一对。576 张末页都能读到结束标记，但只有 20 张能解析成规定的表达式，其中 8 张写出了候选函数。8 张分散在不同题对，无法根据这批结果判断模型能否跟随反转指令。</p>
