@@ -47,6 +47,9 @@ first_table=table(['模型','单页正确','可解析','单页候选','双页正
     [name,f'{correct}/192',f'{parsed}/192',f'{valid}/192',both,rev,same,bad]
     for name,(correct,parsed,valid,both,rev,same,bad) in zip(('P19d2','P19e','P22e'),m['first_seed'],strict=True)])
 identical,prefix_fail,different,preserved=m['binding_choice']
+pixel_table=table(['模型', '改选且正文相同', '改选且正文不同', '所有改选对', '同题换噪声'],[
+    [name,*[f'{x:.2%}' for x in row]]
+    for name,row in zip(('P19d2','P19e','P22e'),m['binding_pixels'],strict=True)])
 corner_table=table(['模型', '题面改动', '同轮相同', '跨轮相同', '两页均为候选', '两页均正确'],[
     [model,axis,f'{same}/192',f'{cross}/576',f'{both}/192',f'{correct}/192']
     for (model,axis),(same,cross,both,correct) in zip(
@@ -716,6 +719,12 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 {corner_table}
 <p>只看改选另一变量的同轮题对。三个模型共 {identical} 对正文相同，其中 {prefix_fail} 对最先在返回语句前缀处出错。另有 {different} 对正文不同，其中仅 {preserved} 对在截取的两段表达式中都把两个数字放对位置。这 {preserved} 对的表达式均逐字相同，两边都写了加号。</p>
 <p class="note">每种改动都翻转正确答案的符号。前两列计数比较 OCR 正文，保留所有识别结果。后两列只看同轮配对。题页会重复使用，这些比较不能当作独立试验，也不计入首轮反转题成绩。</p></section>
+<section id="binding-pixels"><small>P24 原题四轮 · 真实生成页</small>
+<h2>相同的识别文字，对应多接近的图像？</h2>
+<p>P19d2 改选变量且 OCR 正文相同时，两页前景平均相差 0.66%。正文不同时，平均相差 9.32%。没有一对前景完全重合。</p>
+{pixel_table}
+<p class="note">表中比较正文区域。灰度低于 144 的像素算作前景，差异是只在一页出现的前景像素占两页前景并集的比例，按对取平均。每个模型有 192 对同噪声改选变量的输出和 576 对同题换噪声的输出。</p>
+<p>在三个模型上，改选变量的平均差异都小于同题换噪声。阈值改为 96 或 192，结论不变。像素差异不能判断程序是否正确。</p></section>
 <section id="binding-first"><small>P24 绑定扩展 · 首种子完整复核 · 真实推理</small>
 <h2>反转指令后，288 对里有多少对能比较符号？</h2>
 <p>没有一对。576 张末页都能读到结束标记，但只有 20 张能解析成规定的表达式，其中 8 张写出了候选函数。8 张分散在不同题对，无法根据这批结果判断模型能否跟随反转指令。</p>
