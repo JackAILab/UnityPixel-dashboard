@@ -48,7 +48,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 .winbar span{margin-bottom:10px}.winbar i{width:72%;background:#6e92ec;border-radius:3px 3px 0 0}.winbar:hover i{background:#3157bb}
 .passrow{display:flex;gap:6px;flex-wrap:wrap}.passcount{color:#066755;padding:5px 8px;border-radius:6px;background:#e5f5ef;font-size:14px;font-variant-numeric:tabular-nums}
 </style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#sign">换号结果</a><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#latency">读取耗时</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
-<header><span class="tag">研究进度　/　2026-12-31 20:31 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
+<header><span class="tag">研究进度　/　2026-12-31 21:00 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 144 对题中，只有 1 对两题都正确。125 对题的两页都能读出合法候选程序，其中 123 对仍在计算同一个函数。</p>
 <div class="jump"><a href="#pass-trends">逐题损失 ↓</a><a href="#input-windows">训练窗口 ↓</a><a href="#memory">训练显存 ↓</a><a href="#movements">损失升降 ↓</a><a href="#file-cost">开档实测 ↓</a><a href="#seed-bounds">代码题分差 ↓</a><a href="#step-coverage">拆分步数 ↓</a><a href="#weighted-inputs">指令线索 ↓</a><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
 <section id="hour-102"><small>第 102 小时 · 北京时间 12 月 31 日 11:50 至 17:50</small><h2>恢复训练前，父子目录都要重新核对</h2>
@@ -145,6 +145,8 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 <p class="note" id="model-view-loss">未复现的 17 次都因 P22e 的读数不再符合简单表达式。两页都能读出时，数字没有改变。三组模型对都没有新增相同错误的位置。所有读法使用同一批图像，原评分不变。</p>
 <p id="format-views">对 177 页简单表达式中两个数字位置都正确的输出，分别复读第二行和前两行。11 种读法下，原有的 29 页候选始终合格。仅替换固定前缀能恢复候选的 96 页中，88 页在所有读法下都能通过该对照。</p>
 <p class="note" id="format-view-limit">其余 52 页中，24 页的函数声明不符，28 页触发前缀保护条件。50 页在所有读法下都保留原失败类别，没有一页仅靠改变读法成为候选。另有 2 页在部分读法下仍需假设替换前缀才能成为候选。冻结评分保持不变。</p>
+<p id="decl-errors">在 1,440 页历史输出中，59 页首行声明不符，每页只错一个字符。错误都在前三列，依次为 18、26、15 页。数字位置正确但声明不符的 24 页中，9 页的错误首行也出现在同一模型的其他数字组。若只用其他组首轮原题作对照，仍有 2 页匹配。</p>
+<p class="note" id="decl-control">离线文本对照只改这 24 页。仅替换声明可得到 10 页候选，按原保护条件再替换返回语句前缀可增加 13 页，剩余 1 页仍不合格。23 页候选全用加号，其中 12 页正确。以上改写结果不计入模型成绩。</p>
 <p>历史微调记录显示，三个模型合计 4,512 次代码题训练中，目标函数全部要求加法。这个统计只涵盖已核验的代码题，无法单独解释模型为什么偏向加号。</p>
 <h3>两个数字都是三位数时，程序还能写对吗？</h3>
 <p>只看乘数和常数均为三位数的原题，三个模型在微调时都见过相同的加号位置。每个模型做 32 题，每题四轮。384 页中只有 3 页形成候选，均来自 P19d2 的同一数字组、同一轮。</p>
@@ -212,7 +214,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 <p id="p25-gate">P25 静态复核。3 份冻结包均未接入独立解码器预检。本机模拟在预编码前、训练前和恢复前分别拦下 11、16、9 个异常。另用原读取器检查 320 份合成分片，翻转一个比特后，恢复前复核拒绝通过。未训练模型或加载真实断点。</p>
 <p id="p25-handoff">本机跨进程模拟。48 个子进程中，21 次检查按预期拒绝，另有 3 次人为中断，均未放行后续步骤。另用 6 个进程和原读取器复核合成分片。只给原始索引增加一个空格并同步更新检查记录，单次复核仍能通过。与训练前留存的摘要比较后，模拟恢复被拦下。</p>
 <p id="p25-import">在 Windows 本机单独验证了 7 份配置，其中三份预编码配置内容相同。每份都在 2 次独立检查中通过解析和模型配置校验。因本机缺少文件锁模块 fcntl，成功导入公共入口的配置有 0 份。集群环境仍待核验。</p>
-<p id="continuation">12 月 31 日 19:58 核对。本次记录到 1,440 / 1,440 份生成元数据，含复用的 1,124 份。本次已计 3.029 GPU 小时。最后一次续评补齐 316 页，全部 1,632 张输入及生成图均已核验。含历史作业累计至少 115.983 GPU 小时。本次只做推理，未更新权重。候选覆盖率过低，暂不扩训。</p>
+<p id="continuation">12 月 31 日 20:58 核对。本次记录到 1,440 / 1,440 份生成元数据，含复用的 1,124 份。本次已计 3.029 GPU 小时。最后一次续评补齐 316 页，全部 1,632 张输入及生成图均已核验。含历史作业累计至少 115.983 GPU 小时。本次只做推理，未更新权重。候选覆盖率过低，暂不扩训。</p>
 <p class="note" id="interruption">原作业被抢占时，缓存清单中有 192 张输入和 292 / 1,440 张生成页。已按生成次序保存 146 组，还缺 574 组，其中首种子缺 142 组。当时未发布完整归档。</p>
 <p class="note" id="adapter-check">3 份推理权重均与主集一致。逐份核对完整摘要和评估器抽查的共 96 个位置。归档缺少优化器和 EMA，无法从中恢复训练。</p>
 <details class="context" id="binding-budget"><summary>第一次续评前，如何估算 574 组的耗时？</summary>
