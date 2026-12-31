@@ -711,6 +711,10 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <header><span class="tag">研究进度　/　{stamp} 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 {sum(totals)} 对题中，只有 {right} 对两题都正确。{valid} 对题的两页都能读出合法候选程序，其中 {repeated} 对仍在计算同一个函数。</p>
 <div class="jump"><a href="#pass-trends">逐题损失 ↓</a><a href="#input-windows">训练窗口 ↓</a><a href="#memory">训练显存 ↓</a><a href="#movements">损失升降 ↓</a><a href="#file-cost">开档实测 ↓</a><a href="#seed-bounds">代码题分差 ↓</a><a href="#step-coverage">拆分步数 ↓</a><a href="#weighted-inputs">指令线索 ↓</a><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
+<section id="hour-114"><small>第 114 小时 · 北京时间 12 月 31 日 23:50 至 1 月 1 日 05:50</small><h2>前 960 步题目一致，换索引后还能继续读取吗？</h2>
+<p>用历史读取器在本机 CPU 上测试，原索引加载 60 次均成功，跨索引加载 120 次均被拒绝。只改一路时，另一路仍能加载。恢复前需要逐秩核对计划和步数。本次未加载模型断点。</p>
+<p>P25 两臂的连续两步计划中，478 个窗口的答案页逐一相同，452 个窗口的题面有变化。按答案、路别和另一路的替换情况匹配，五遍合并可配 368 对。20,000 次模拟重排中仅 101 次不超过这个数。</p>
+<p class="note">本段新增 11 项登记。12 个半小时窗口均有尝试，30 次尝试取得 12 份快照，00:50 至 01:20 未连通。未新增训练、推理或 GPU 消耗。</p></section>
 <section id="hour-108"><small>第 108 小时 · 北京时间 12 月 31 日 17:50 至 23:50</small><h2>固定文字修正后，反转题的函数仍未随指令改变</h2>
 <p>历史实测的 1,440 页中有 29 页合法候选，12 页正确。离线替换声明及返回语句前缀后，候选增至 148 页。首轮有 12 对两页都成为候选，但每对仍写出相同函数。原评分保持不变。</p>
 <p>在两臂训练计划中，回看前八步，Mixed 的学习率加权反转题覆盖率高出 1.24 个百分点。把回看长度改为 1 至 96 步，51 种长度下 Mixed 较高，45 种下 Aligned 较高。尚未测量训练收益。</p>
