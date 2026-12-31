@@ -33,6 +33,11 @@ def table(head,rows):
     def row(d,tag):
         return '<tr>'+''.join('<'+tag+'>'+html.escape(str(x))+'</'+tag+'>' for x in d)+'</tr>'
     return '<div class="scroll"><table><thead>'+row(head,'th')+'</thead><tbody>'+''.join(row(x,'td') for x in rows)+'</tbody></table></div>'
+def format_grid(values):
+    names=['冻结原文', '只改声明', '只改返回前缀', '先声明后前缀']
+    return table(['对照条件', '改写页', '候选页', '正确页', '双页候选对', '双页正确对'],[[name,*values[5*i:5*i+5]] for i,name in enumerate(names)])
+
+
 def curve(data,top,unit,label,color):
     left,width=50,410
     def x(i):return left+(data[i][0]-data[0][0])/(data[-1][0]-data[0][0])*width
@@ -736,6 +741,10 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 {stroke_html}
 {role_section}
 {span_html}
+<section id="format-grid"><small>P24 · 历史输出与离线文本对照</small><h2>改好两处固定文字，能答对反转题吗？</h2>
+<p>1,440 页中，只有第一行数据是模型原始成绩。其余三行在内存中改写固定文字，保留数字、运算符和失败页。末两列只看首轮的 288 对原题与反转题。</p>
+{format_grid(m["format_grid"])}
+<p class="note">两处都允许改写时，12 对的两页都能形成候选，但每对都给出了同一个函数。148 页候选全部使用加号，仍没有一对能同时答对。</p></section>
 <section id="binding-full"><small>P24 绑定扩展 · 真实推理 · 归档已独立重放</small>
 <h2>四轮下来，哪些题能稳定写出候选函数？</h2>
 <p>三个模型各做 96 道原题，每题四轮。没有一道题在同一模型的四轮中都形成候选。P19d2 有 23 题至少一次形成候选，其中只有 2 题在两轮中形成候选。</p>
