@@ -10,6 +10,25 @@ def checked(x):
     if type(x)==list:return all(map(checked,x))
     return type(x) in [float,int] and math.isfinite(x) and x>=0
 if not checked(m):raise ValueError('expected finite numeric measurements only')
+def horizon_plot():
+    rows=m['horizon'][1]
+    def x(i):return 45+475*i/95
+    def y(v):return 123-32*(v/100000-3)
+    def points(k,indices):
+        return ' '.join(f'{x(i):.1f},{y(rows[i][k]):.2f}' for i in indices)
+    svg='<svg id="horizon-plot" viewBox="0 0 552 252" role="img" aria-label="不同回看步数下的计划加权覆盖差，单位为百分点">'
+    svg+=f'<polygon points="{points(1,range(96))} {points(2,reversed(range(96)))}" fill="#d9e9f5"/>'
+    for value in (-2,-1,0,1,2):
+        v=123-32*value
+        stroke='#738599' if value==0 else '#c8d5e0'
+        svg+=f'<path d="M45 {v}H520" stroke="{stroke}"/><text x="34" y="{v+4}" text-anchor="end">{value}</text>'
+    for h in (1,8,24,48,72,96):
+        svg+=f'<text x="{x(h-1):.1f}" y="228" text-anchor="middle">{h}</text>'
+    svg+='<text x="45" y="18">百分点</text><text x="520" y="248" text-anchor="end">回看步数</text>'
+    svg+=f'<polyline points="{points(0,range(96))}" fill="none" stroke="#065d63" stroke-width="2.4" stroke-linejoin="round"/>'
+    return svg+f'<circle cx="80" cy="{y(rows[7][0]):.2f}" r="4" fill="#065d63" stroke="white"/></svg>'
+
+
 def table(head,rows):
     def row(d,tag):
         return '<tr>'+''.join('<'+tag+'>'+html.escape(str(x))+'</'+tag+'>' for x in d)+'</tr>'
@@ -1048,6 +1067,10 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <section id="weight-order"><small>P25 · 配对顺序模拟</small><h2>换一种读取顺序，覆盖差还会这么大吗？</h2>
 <p>在 1,000 种配对模拟顺序中，87 种的学习率加权覆盖差达到或超过冻结计划的 +1.24 个百分点。只看覆盖数相差不超过 2 个位置的 251 种顺序，只有 2 种达到这个水平。若同时计入相反方向，绝对差达到这个水平的有 6 种。</p>
 <p class="note">这 251 种顺序中，204 种的覆盖数不同，有 77 种在加权后领先的一臂发生变化。另 47 种覆盖数相同，加权后 Aligned 领先 24 种，Mixed 领先 23 种。比较使用未取整的差值。模拟仅改变读取顺序，冻结计划保持不变。</p></section>
+<section id="horizon"><small>P25 · 回看长度</small><h2>八步内的覆盖差能持续多久？</h2>
+<p>冻结计划中，回看八步时，Mixed 的学习率加权覆盖率高出 1.24 个百分点。逐一回看 1 至 96 步，Mixed 在 51 种长度下较高，Aligned 在 45 种长度下较高。</p>
+{horizon_plot()}
+<p class="note">深色线为冻结计划的加权覆盖差（Mixed 减 Aligned，百分点），浅色带为各长度上模拟差值的第 5 至 95 百分位。1,000 种配对顺序中，950 种随回看长度改变而出现正负两种方向。窗口彼此重叠，无法据此判断模型优劣。</p></section>
 <section id="p25-reader"><small>P25 · 合成图片对照 · 无模型预测</small>
 <h2>两边各错四页，为什么整组得分不同？</h2>
 <p>从标准答案图出发，每边改动 4 页，每页只把一个字符向右、向下各移两像素，墨色减半。首行、第二行、结束标记分别试一次，三次得到相同的计数。表中列出每次的结果。</p>
