@@ -48,7 +48,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 .winbar span{margin-bottom:10px}.winbar i{width:72%;background:#6e92ec;border-radius:3px 3px 0 0}.winbar:hover i{background:#3157bb}
 .passrow{display:flex;gap:6px;flex-wrap:wrap}.passcount{color:#066755;padding:5px 8px;border-radius:6px;background:#e5f5ef;font-size:14px;font-variant-numeric:tabular-nums}
 </style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#sign">换号结果</a><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#latency">读取耗时</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
-<header><span class="tag">研究进度　/　2027-01-01 00:30 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
+<header><span class="tag">研究进度　/　2027-01-01 01:03 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 144 对题中，只有 1 对两题都正确。125 对题的两页都能读出合法候选程序，其中 123 对仍在计算同一个函数。</p>
 <div class="jump"><a href="#pass-trends">逐题损失 ↓</a><a href="#input-windows">训练窗口 ↓</a><a href="#memory">训练显存 ↓</a><a href="#movements">损失升降 ↓</a><a href="#file-cost">开档实测 ↓</a><a href="#seed-bounds">代码题分差 ↓</a><a href="#step-coverage">拆分步数 ↓</a><a href="#weighted-inputs">指令线索 ↓</a><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
 <section id="hour-108"><small>第 108 小时 · 北京时间 12 月 31 日 17:50 至 23:50</small><h2>固定文字修正后，反转题的函数仍未随指令改变</h2>
@@ -428,6 +428,9 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 <section id="prefix-swap"><small>前 960 步 · CPU 题序回放与学习率模拟</small><h2>换回相同的题，顺序还有多大影响？</h2>
 <p>把长程前缀独有的题与后段里短程前缀所需的题逐一交换。四个规模、五个种子都能以最少交换次数恢复短程题目集合，保留共有题的位置。99,992 题档需要 1,733 至 1,784 次交换。</p>
 <p class="note">两边都用短程学习率时，按短程题序填入空位，该档逐题份额的总变差为 2.65% 至 4.02%，反序填入为 50.05% 至 50.47%。按序填入后仍有 1,375 至 1,570 个位置与短程不同，尚未验证模型续训。</p></section>
+<section id="prefix-buffer"><small>前 960 步 · CPU 采样器回放</small><h2>交付的题目相同，短索引还缺多少题？</h2>
+<p>两路各缓冲 256 题。前 960 步交付 1,920 题，短索引共含 2,430 题。即使完整写回原来的交付顺序，另外 510 个位置仍可能需要新题号。</p>
+<p class="note">若只备好原短索引，99,992 题档按整遍四等分重排后要补 2,153 至 2,207 题。换回原来的交付集合后还要补 495 至 501 题，全部来自未交付的部分。四档五个种子均已回放，未测实际编码时间。</p></section>
 <section id="short-prefix"><small>扩量准备 · CPU 题序回放 · 无新增训练</small><h2>续训时，前 960 步还能保持一致吗？</h2>
 <p>99,992 题档的五个种子中，按整遍四等分后单独重排长程，前 1,920 个位置会少掉短程中的 1,733 至 1,784 道题。预先把 960 步单独划出，再按每段 240 步重排，四档都能保留短程题序并接回原后缀。</p>
 <p class="note">题序相同仍有学习率差异。两种预算只有最初 7 步的学习率相同。第 960 步，短程约为峰值的 10%，四档长程均在 99% 以上。尚未验证模型断点恢复。</p></section>
