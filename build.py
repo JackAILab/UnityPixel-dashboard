@@ -687,6 +687,10 @@ a:focus-visible,summary:focus-visible{{outline:3px solid #164bc9;outline-offset:
 <header><span class="tag">研究进度　/　{stamp} 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 {sum(totals)} 对题中，只有 {right} 对两题都正确。{valid} 对题的两页都能读出合法候选程序，其中 {repeated} 对仍在计算同一个函数。</p>
 <div class="jump"><a href="#pass-trends">逐题损失 ↓</a><a href="#input-windows">训练窗口 ↓</a><a href="#memory">训练显存 ↓</a><a href="#movements">损失升降 ↓</a><a href="#file-cost">开档实测 ↓</a><a href="#seed-bounds">代码题分差 ↓</a><a href="#step-coverage">拆分步数 ↓</a><a href="#weighted-inputs">指令线索 ↓</a><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
+<section id="hour-102"><small>第 102 小时 · 北京时间 12 月 31 日 11:50 至 17:50</small><h2>恢复训练前，父子目录都要重新核对</h2>
+<p>P25 两臂的 CPU 模拟发现，复制完成后再出现的 8 个文件冲突中，旧检查漏掉 6 个。新检查拒绝了全部 8 个，另 40 次分支选择结果不变。真实 H3 恢复仍待验证。</p>
+<p>复读历史输出时，两模型的 7 处相同数字错误都集中在一个数字组。只有 3 处在全部 11 种读法下都能复现，未发现其他组的相同错误。</p>
+<p class="note">本段新增 13 项登记，更新 1 项既有证据。51 次巡检中 12 次连通，覆盖全部 12 个半小时窗口。没有新增训练、推理或 GPU 消耗，暂缓扩量。</p></section>
 <section id="day-four"><small>第四份日报 · 北京时间 12 月 30 日 11:50 至 31 日 11:50</small><h2>候选函数仍少，先看两页能否同时形成候选</h2>
 <p>历史输出共 1,440 页，29 个合法候选都用了加号，12 页正确。首轮 288 对正反题中没有双页候选。离线修正 942 页的返回语句前缀后，有 6 对能同时形成候选，仍无一对同时答对。</p>
 <p>第 84 至 90 小时完成 9 项离线研究。P25 合成对照中，即便都答对 120/128 页、56/64 对，整组主分也能相差 0.75。第 90 至 96 小时无新增已完成实验。全天无新增训练或推理，暂缓扩量。</p>
