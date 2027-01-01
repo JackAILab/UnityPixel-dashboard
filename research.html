@@ -48,7 +48,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 .winbar span{margin-bottom:10px}.winbar i{width:72%;background:#6e92ec;border-radius:3px 3px 0 0}.winbar:hover i{background:#3157bb}
 .passrow{display:flex;gap:6px;flex-wrap:wrap}.passcount{color:#066755;padding:5px 8px;border-radius:6px;background:#e5f5ef;font-size:14px;font-variant-numeric:tabular-nums}
 </style></head><body><nav><a href="./">← UnityPixel · 交接首页</a><div class="row"><a href="#sign">换号结果</a><a href="#p22">五任务对照</a><a href="#seed">噪声对照</a><a href="#p25">配对训练</a><a href="#history">历史曲线</a><a href="#latency">读取耗时</a><a href="#scale">扩量</a><a href="./#team">团队</a></div></nav><main>
-<header><span class="tag">研究进度　/　2027-01-01 10:00 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
+<header><span class="tag">研究进度　/　2027-01-01 10:30 北京时间</span><h1>把加法改成减法，模型跟着换号了吗？</h1>
 <p>保持数字和采样噪声相同，三个冻结模型在 P24 主集的 144 对题中，只有 1 对两题都正确。125 对题的两页都能读出合法候选程序，其中 123 对仍在计算同一个函数。</p>
 <div class="jump"><a href="#pass-trends">逐题损失 ↓</a><a href="#input-windows">训练窗口 ↓</a><a href="#memory">训练显存 ↓</a><a href="#movements">损失升降 ↓</a><a href="#file-cost">开档实测 ↓</a><a href="#seed-bounds">代码题分差 ↓</a><a href="#step-coverage">拆分步数 ↓</a><a href="#weighted-inputs">指令线索 ↓</a><a href="#answer-count">答案种类 ↓</a><a href="#input-order">题面配对 ↓</a><a href="#number-role">数字角色 ↓</a><a href="#loss-check">损失敏感性 ↓</a><a href="#route-library">路线拼接 ↓</a><a href="#sampling-pool">换种子与换题 ↓</a><a href="#blank-area">空白区匹配 ↓</a><a href="#p25">P25 双臂进度 ↓</a><a href="#strokes">加号位置 ↓</a><a href="#spanish">西语题 ↓</a><a href="#scoring">评分对照 ↓</a><a href="#inputs">题面差异 ↓</a><a href="#rotations">四轮稳定性 ↓</a><a href="#carry">进位规则 ↓</a><a href="#unit-cost">每千题成本 ↓</a><a href="#latency">训练耗时 ↓</a><a href="#integers">新整数与新组合 ↓</a><a href="#compact">分批编码 ↓</a><a href="#estimate">评估预算 ↓</a></div></header>
 <section id="hour-114"><small>第 114 小时 · 北京时间 12 月 31 日 23:50 至 1 月 1 日 05:50</small><h2>前 960 步题目一致，换索引后还能继续读取吗？</h2>
@@ -230,7 +230,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 <p id="p25-gate">P25 静态复核。3 份冻结包均未接入独立解码器预检。本机模拟在预编码前、训练前和恢复前分别拦下 11、16、9 个异常。另用原读取器检查 320 份合成分片，翻转一个比特后，恢复前复核拒绝通过。未训练模型或加载真实断点。</p>
 <p id="p25-handoff">本机跨进程模拟。48 个子进程中，21 次检查按预期拒绝，另有 3 次人为中断，均未放行后续步骤。另用 6 个进程和原读取器复核合成分片。只给原始索引增加一个空格并同步更新检查记录，单次复核仍能通过。与训练前留存的摘要比较后，模拟恢复被拦下。</p>
 <p id="p25-import">在 Windows 本机单独验证了 7 份配置，其中三份预编码配置内容相同。每份都在 2 次独立检查中通过解析和模型配置校验。因本机缺少文件锁模块 fcntl，成功导入公共入口的配置有 0 份。集群环境仍待核验。</p>
-<p id="continuation">1 月 1 日 09:58 核对。本次记录到 1,440 / 1,440 份生成元数据，含复用的 1,124 份。本次已计 3.029 GPU 小时。最后一次续评补齐 316 页，全部 1,632 张输入及生成图均已核验。含历史作业累计至少 115.983 GPU 小时。本次只做推理，未更新权重。候选覆盖率过低，暂不扩训。</p>
+<p id="continuation">1 月 1 日 10:28 核对。本次记录到 1,440 / 1,440 份生成元数据，含复用的 1,124 份。本次已计 3.029 GPU 小时。最后一次续评补齐 316 页，全部 1,632 张输入及生成图均已核验。含历史作业累计至少 115.983 GPU 小时。本次只做推理，未更新权重。候选覆盖率过低，暂不扩训。</p>
 <p class="note" id="interruption">原作业被抢占时，缓存清单中有 192 张输入和 292 / 1,440 张生成页。已按生成次序保存 146 组，还缺 574 组，其中首种子缺 142 组。当时未发布完整归档。</p>
 <p class="note" id="adapter-check">3 份推理权重均与主集一致。逐份核对完整摘要和评估器抽查的共 96 个位置。归档缺少优化器和 EMA，无法从中恢复训练。</p>
 <details class="context" id="binding-budget"><summary>第一次续评前，如何估算 574 组的耗时？</summary>
@@ -441,6 +441,9 @@ a:focus-visible,summary:focus-visible{outline:3px solid #164bc9;outline-offset:4
 <section id="buffer-lock"><small>短索引复用 · CPU 回放与锁定条件模拟</small><h2>保留后续题序，还能复用多少题？</h2>
 <p>在前 960 步之后再固定一步，20 组中有 17 组必须在原来的 2,430 题之外补题。另三组最多能多固定 1、2、9 步，无需补题。</p>
 <p class="note">99,992 题档若多固定 8 步，至少要补 15 至 16 题。多固定 255 步则要补 304 至 316 题。这里仅模拟交付顺序约束，未测实际预读深度或编码成本。</p></section>
+<section id="exposure-ranks"><small>P20 · 历史 H3 首路训练损失 · 同题曝光</small><h2>哪一轮最影响 P20a 和 P20b 的平均损失排序？</h2>
+<p>64 道题各出现了 11 次，另有 16 题出现第 12 次。分别扣除一个完整轮次，只有扣除首次曝光时，平均损失才从 P20b 更低变成 P20a 更低。按步、按题平均或去掉末尾 16 步，结论一致。</p>
+<p class="note">全程 720 步中，P20a 的题均损失在 41 题上低于 P20b。扣除首次曝光后，剩余 656 步中这一数字增至 51 题。这里只改变统计范围，无法判断跳过首次曝光重新训练会怎样。</p></section>
 <section id="three-ranks"><small>P20 · 历史 H3 首路训练损失 · 三个模型</small><h2>平均损失最低的模型，是否也在最多题上领先？</h2>
 <p>全程按步或按题等权，P20b 的平均损失最低。逐题比较时，P20a 在 64 题中有 41 题损失严格最低，P20b 有 19 题，P20c 有 4 题。逐步比较时，P20a 在 720 步中有 532 步严格最低，另有 2 步三者并列。</p>
 <p class="note">按三个连续的 240 步区间分别计算题均损失，P20a 严格最低的题数依次为 25、58、56。只有 18 题在三个区间内都由 P20a 领先。这里比较的是训练损失，不能据此判断验证集准确率。</p></section>
